@@ -3,6 +3,8 @@
 #  - one page per catalog item under item/, for link previews in Discord
 #  - one page per policy section and clause under policy/<number>/, likewise
 #  - one page per open contract job under contractors/<id>/, likewise
+#  - the ?v= stamp on every link to the stylesheet and scripts, so browsers fetch a changed
+#    file at once instead of using an old copy
 # Runs when pictures or the config are pushed, every hour (to follow the sheet), and on
 # demand from the Actions tab (Update site files → Run workflow).
 name: Update site files
@@ -15,7 +17,9 @@ on:
       - "!images/opt/**"
       - "!images/thumb/**"
       - "!images/og/**"
-      - "js/config.js"
+      - "js/**"
+      - "assets/*.css"
+      - "**/*.html"
       - "contracts-template.csv"
       - "policy/policy.md"
       - ".github/scripts/**"
@@ -57,17 +61,21 @@ jobs:
       - name: Build policy clause pages from policy.md
         run: python .github/scripts/build_policy_pages.py .
 
+      - name: Stamp links to the stylesheet and scripts
+        run: python .github/scripts/stamp_versions.py .
+
       - name: Save any changes
         id: save
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A images/opt images/thumb images/og item policy contractors
+          git add -A -- '*.html'
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git commit -m "Update picture copies and item pages"
+          git commit -m "Update site files"
           git pull --rebase --autostash
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

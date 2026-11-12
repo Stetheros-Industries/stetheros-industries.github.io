@@ -45,6 +45,5 @@ window.CONSTANT_SPEC = [
   { key: "tax_cut",               label: "Signatory sales-tax cut",                    section: "11.3", value: 0.20, min: 0, max: 1,   pct: true },
   { key: "bulk_discount",         label: "Bulk-order discount",                        section: null,   value: 0.15, min: 0, max: 1,   pct: true },
   { key: "citizen_discount",      label: "Citizen discount",                           section: "11.4", value: 0.10, min: 0, max: 1,   pct: true },
-  { key: "pool_rate",             label: "Nation profit pool (share of profit)",       section: "11.5", value: 0.07, min: 0, max: 1,   pct: true },
-  { key: "resale_multiple",       label: "Resale review multiple of the median buyer", section: "11.6", value: 5,    min: 1, max: 100 }
+  { key: "pool_rate",             label: "Nation profit pool (share of profit)",       section: "11.5", value: 0.07, min: 0, max: 1,   pct: true }
 ];

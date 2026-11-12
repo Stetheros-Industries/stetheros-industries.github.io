@@ -1,3 +1,6 @@
+/* A division's own colour, lightened for text so it stays readable on the dark background. */
+[style*="--b-acc"] { --b-text: color-mix(in srgb, var(--b-acc) 70%, #ffffff); }
+
 /* Layout: navy header band with the logo; below it a sticky index on the left and
    calculator cards on the right. Industrial palette drawn from the logo. */
 :root {
@@ -174,7 +177,7 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
   #jump { display: block; }
   .io { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 
 /* ---------- Site navigation ---------- */
 .topnav a.members { border: 1px solid rgba(255,255,255,0.22); font-size: 14px; }
@@ -313,7 +316,7 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 
 .brand-zone {
   --paper: var(--b-bg); --surface: #0e1322; --sunken: #141b2e; --ink: #eef2fb; --muted: #9ba6c2; --line: #222b45;
-  --accent: var(--b-hi); --accent-ink: #ffffff; --steel: var(--b-acc); --warn-bg: #33270f; --warn: #f0b75e;
+  --accent: var(--b-hi); --accent-ink: #ffffff; --steel: var(--b-text); --warn-bg: #33270f; --warn: #f0b75e;
   position: relative; background: var(--b-bg); color: var(--ink); padding-block: 100px 88px; margin-top: 8px; scroll-margin-top: -72px;
 }
 .brand-zone::before, .brand-zone::after { content: ""; position: absolute; left: 0; right: 0; height: 88px; pointer-events: none; }
@@ -323,11 +326,11 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 .brand-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; padding-bottom: 18px; margin-bottom: 6px;
   border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, var(--b-hi), var(--b-acc) 60%, transparent) 1; }
 .brand-logo { width: clamp(120px, 18vw, 190px); height: auto; border-radius: var(--radius); }
-.brand-kicker { margin: 0 0 4px; font: italic 600 12.5px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--b-acc); }
+.brand-kicker { margin: 0 0 4px; font: italic 600 12.5px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--b-text); }
 .brand-zone h2 { font: 700 clamp(30px, 4.4vw, 44px)/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; font-style: italic; margin: 0 0 8px; color: #ffffff; }
 .brand-desc { margin: 0 0 6px; max-width: 64ch; color: var(--ink); }
 .brand-note { margin: 0; max-width: 70ch; font-size: 13.5px; color: var(--muted); }
-.brand-note a { color: var(--b-acc); }
+.brand-note a { color: var(--b-text); }
 .brand-sub { font: 600 20px var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 10px 0 2px; color: #ffffff; }
 .brand-zone .item { border-color: var(--line); }
 .brand-zone .item:hover, .brand-zone .svc:hover { border-color: var(--b-acc); }
@@ -656,7 +659,7 @@ body:has(.item-dialog[open]) { overflow: hidden; }
   scroll-margin-top: calc(var(--head-h, 64px) + 16px); }
 .job:not(:has(.job-thumb)) { grid-template-columns: minmax(0, 1fr); }
 .job.is-target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.job.is-taken { opacity: 0.72; }
+.job.is-taken { opacity: 0.9; }
 /* On wide screens the picture sits on the right, so every job's text starts at the same edge. */
 .job-thumb { grid-column: 2; grid-row: 1; }
 .job-main { grid-column: 1; grid-row: 1; }
@@ -690,3 +693,87 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .job-terms { margin: -2px 0 10px; font-size: 13.5px; color: var(--muted); }
 /* Job title labels share one size: New, Taken, Example. */
 .job-main h3 .new-tag, .job-main h3 .taken-tag, .job-main h3 .ex { display: inline-block; vertical-align: 3px; font: 600 11.5px/1.5 var(--body); letter-spacing: 0.04em; padding: 1px 8px; border-radius: 99px; }
+
+/* Shown when a page uses the copy of the company sheet saved in the browser (js/common.js). */
+.stale-bar { background: var(--warn-bg); color: var(--ink); border-bottom: 1px solid var(--line); font-size: 14px; }
+.stale-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-block: 8px; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+
+/* Sheet check page (check/index.html) */
+.check-page { padding-block: 24px 48px; max-width: 1000px; }
+.check-summary { padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); font-weight: 600; }
+.check-summary.good { background: var(--good-bg); color: var(--good); }
+.check-summary.warn { background: var(--warn-bg); color: var(--warn); }
+.check-summary.bad { background: var(--bad-bg); color: var(--bad); }
+.check-sec { margin-top: 28px; }
+.check-sec h2 { font: 600 24px var(--display); margin: 0 0 8px; }
+.check-ok { color: var(--good); }
+.check-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.check-table th, .check-table td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.check-table th { color: var(--muted); font-weight: 600; }
+.check-table .num { font-family: var(--mono); color: var(--muted); }
+.check-table .lvl { display: inline-block; min-width: 4.6em; font-weight: 600; }
+.check-table .lvl-error .lvl { color: var(--bad); }
+.check-table .lvl-warn .lvl { color: var(--warn); }
+.check-table .lvl-info .lvl { color: var(--muted); }
+.tablewrap { overflow-x: auto; }
+
+/* On touch screens, small controls get a taller tap area without moving anything. */
+@media (pointer: coarse) {
+  .clause-link, .linkish { padding-top: 7px; padding-bottom: 7px; margin-top: -7px; margin-bottom: -7px; }
+  .copy-coords { padding: 5px 11px; }
+  .clause-link { opacity: 0.8; }
+  summary { padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* ---------- Printing ---------- */
+/* Prints the content only, in black on white: the policy document, a list of goods, or a job. */
+@media print {
+  :root, :root[data-theme="dark"] {
+    --paper: #ffffff; --surface: #ffffff; --sunken: #f3f3f3; --ink: #000000; --muted: #444444; --line: #bbbbbb;
+    --steel: #000000; --accent: #000000; --warn-bg: #eeeeee; --teal: #000000; color-scheme: light;
+  }
+  body { background: #ffffff; color: #000000; font-size: 11pt; }
+  .band, .toc, .foot, .to-top, .order-fab, .clause-link, .stale-bar, .site-notices, .hero-links, .chips, .list-tools,
+  .search, .discount, .job-actions, #check-run, .hero-routes::before, .hero-routes::after { display: none !important; }
+  .doc-main { display: block !important; padding: 0 !important; }
+  .doc { border: 0 !important; padding: 0 !important; }
+  .doc > * { max-width: none; }
+  .doc h2 { break-after: avoid; }
+  .doc p, .doc li, .doc tr, .doc .math, .item, .job, .svc { break-inside: avoid; }
+  a { color: #000000; text-decoration: none; }
+  .doc a.ref { text-decoration: none; }
+  details > *:not(summary) { display: block !important; }
+}
+
+/* ---------- Catalog on phones: one row of category chips, sort and filter behind a button ---------- */
+.tools-toggle { display: none; font: 600 14px var(--body); padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.tools-toggle[aria-expanded="true"] { border-color: var(--ink); }
+@media (max-width: 700px) {
+  .sec-head:has(.tools-toggle) h2 { flex-basis: 100%; }
+  .sec-head .search { flex: 1 1 160px; }
+  .list-tools.open { display: grid; gap: 10px; }
+  .list-tools.open .sort { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); }
+  .list-tools.open .sort span { white-space: nowrap; }
+  .list-tools.open select { width: 100%; min-width: 0; }
+  .sec-head .search input { width: 100%; }
+  .tools-toggle { display: inline-block; }
+  .list-tools:not(.open) { display: none; }
+  .list-tools.open { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-top: 0; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; padding-block: 2px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 28px), transparent); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip-btn { flex: none; }
+}
+
+/* Quantity box with − and + buttons (item window and order list) */
+.stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.stepper input { border: 0 !important; border-radius: 0 !important; width: 4.5em; text-align: center; background: transparent; }
+.stepper .step { all: unset; box-sizing: border-box; display: grid; place-items: center; min-width: 32px; min-height: 32px; font: 600 17px var(--body); color: var(--ink); cursor: pointer; background: var(--sunken); }
+.stepper .step:hover { color: var(--accent); }
+.stepper .step:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.stepper .step[disabled] { color: var(--muted); opacity: 0.5; cursor: default; }
+.order-table .stepper input { width: 3.6em; }
+.ol-cleared { padding: 8px 12px; border-radius: var(--radius); background: var(--sunken); }
+.hub > * { min-width: 0; } /* lets the scrolling chip row stay inside the page on phones */

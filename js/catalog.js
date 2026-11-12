@@ -313,13 +313,28 @@
   $("#q").addEventListener("input", e => { query = e.target.value; renderGoods(); });
   if ($("#store-nation")) $("#store-nation").addEventListener("change", e => { storeNation = e.target.value; renderStores(); });
   if ($("#q-svc")) $("#q-svc").addEventListener("input", e => { svcQuery = e.target.value; renderServices(); });
-  if ($("#sort-goods")) $("#sort-goods").addEventListener("change", e => { goodsSort = e.target.value; renderGoods(); });
-  if ($("#sort-svc")) $("#sort-svc").addEventListener("change", e => { svcSort = e.target.value; renderServices(); });
-  if ($("#hide-out")) $("#hide-out").addEventListener("change", e => { hideOut = e.target.checked; renderGoods(); });
+  if ($("#sort-goods")) $("#sort-goods").addEventListener("change", e => { goodsSort = e.target.value; renderGoods(); renderToggles(); });
+  if ($("#sort-svc")) $("#sort-svc").addEventListener("change", e => { svcSort = e.target.value; renderServices(); renderToggles(); });
+  if ($("#hide-out")) $("#hide-out").addEventListener("change", e => { hideOut = e.target.checked; renderGoods(); renderToggles(); });
   document.querySelectorAll(".store-pick select").forEach(sel => sel.addEventListener("change", e => {
     atStore = e.target.value;
     document.querySelectorAll(".store-pick select").forEach(o => { o.value = atStore; });
-    renderGoods(); renderServices();
+    renderGoods(); renderServices(); renderToggles();
+  }));
+  // On phones the sort and filter controls fold behind one button, which counts the settings
+  // that differ from the default so a hidden filter is never forgotten.
+  function renderToggles() {
+    const n = { "tools-goods": (goodsSort !== "featured") + !!atStore + hideOut, "tools-svc": (svcSort !== "featured") + !!atStore };
+    document.querySelectorAll(".tools-toggle").forEach(b => {
+      const k = n[b.getAttribute("aria-controls")] || 0;
+      b.textContent = k ? `Sort and filter (${k})` : "Sort and filter";
+    });
+  }
+  document.querySelectorAll(".tools-toggle").forEach(b => b.addEventListener("click", () => {
+    const panel = document.getElementById(b.getAttribute("aria-controls"));
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open));
+    panel.classList.toggle("open", open);
   }));
   document.addEventListener("click", e => {
     const b = e.target.closest(".copy-coords");
@@ -379,8 +394,11 @@
   function byKey(k) { return items.find(i => (i.type === "good" || i.type === "service") && itemKey(i) === k); }
   function qtyOf(k) { const l = order.find(x => x.k === k); return l ? l.q : 0; }
   function setQty(k, q) {
+    // Keep the item's place in the list when its quantity changes.
+    const at = order.findIndex(l => l.k === k);
     order = order.filter(l => l.k !== k);
-    if (q > 0) order.push({ k, q });
+    if (q > 0) { if (at >= 0) order.splice(at, 0, { k, q }); else order.push({ k, q }); }
+    if (order.length) cleared = null;
     saveOrder(); renderOrderFab();
     const od = $("#order-dialog");
     if (od && od.open) renderOrder();
@@ -410,7 +428,7 @@
     const bulk = it.type === "good" && it.bulk && C.bulk_discount > 0 ? ` <span class="hint">Bulk price from ${esc(fmt(it.bulk))}.</span>` : "";
     return `<div class="dlg-order">
       <label for="dlg-qty"><span>Quantity${unit ? ` <small>(${esc(unit)})</small>` : ""}</span>
-        <input id="dlg-qty" type="text" inputmode="decimal" autocomplete="off" value="${have || (it.type === "good" && it.bulk ? "1" : "1")}"></label>
+        <span class="stepper"><button type="button" class="step" data-step="-1" aria-label="One fewer">&minus;</button><input id="dlg-qty" type="text" inputmode="decimal" autocomplete="off" value="${have || 1}"><button type="button" class="step" data-step="1" aria-label="One more">+</button></span></label>
       <button type="button" class="btn" data-add>${have ? "Update order list" : "Add to order list"}</button>
       ${have ? `<button type="button" class="btn ghost" data-remove>Remove</button>` : ""}
       ${order.length ? `<button type="button" class="linkish" data-open-order>View order list (${order.length})</button>` : ""}
@@ -442,8 +460,10 @@
     const warn = pick && !soldAt(it, pick);
     return `<small class="ol-where${warn ? " warn" : ""}">${warn ? `Not sold at ${esc(pick)}. ` : ""}Only at ${esc(list.map(x => x.name).join(", "))}.</small>`;
   }
+  let cleared = null; // the list just cleared, kept until the next change so it can be undone
   function renderOrder() {
     const od = $("#order-dialog");
+    const focusWas = focusMark(od);
     const lines = order.map(l => lineFor(byKey(l.k), l.q)).filter(l => l.it);
     const priced = lines.filter(l => l.total !== null);
     const sum = priced.reduce((a, l) => a + l.total, 0);
@@ -456,7 +476,7 @@
         <button type="button" class="dlg-close" data-close aria-label="Close">&times;</button></div>
       ${lines.length ? `<div class="tablewrap"><table class="order-table"><thead><tr><th>Item</th><th class="numc">Quantity</th><th class="numc">Estimate</th><th><span class="visually-hidden">Remove</span></th></tr></thead><tbody>
         ${lines.map(l => `<tr data-k="${esc(itemKey(l.it))}"><td><button type="button" class="title-btn" data-item="${esc(itemKey(l.it))}">${esc(l.it.name)}</button>${unitWord(l.it) ? `<small>${esc(unitWord(l.it))}</small>` : ""}${l.discs.length ? `<small class="ol-discs">${esc(l.discs.join(" · "))}</small>` : ""}${l.it.stock === "out" ? ' <span class="stock stock-out">Out of stock</span>' : ""}${olWhere(l.it)}</td>
-          <td class="numc"><input class="ol-qty" type="text" inputmode="decimal" value="${esc(String(l.q))}" aria-label="Quantity of ${esc(l.it.name)}"></td>
+          <td class="numc"><span class="stepper"><button type="button" class="step" data-ostep="-1" aria-label="One fewer ${esc(l.it.name)}"${l.q <= 1 ? " disabled" : ""}>&minus;</button><input class="ol-qty" type="text" inputmode="decimal" value="${esc(String(l.q))}" aria-label="Quantity of ${esc(l.it.name)}"><button type="button" class="step" data-ostep="1" aria-label="One more ${esc(l.it.name)}">+</button></span></td>
           <td class="numc">${l.total === null ? (l.it.type === "service" ? "Quoted" : "On request") : fmt(l.total, "cr")}</td>
           <td><button type="button" class="ol-x" aria-label="Remove ${esc(l.it.name)}">&times;</button></td></tr>`).join("")}
         </tbody><tfoot>${saved > 0.005 ? `<tr class="full"><th colspan="2">Without discounts</th><td class="numc"><s>${fmt(full, "cr")}</s></td><td></td></tr>` : ""}
@@ -471,7 +491,32 @@
         </div>
         <ol class="order-steps"><li>Copy the order.</li><li>Join our Discord server and send it to someone with the <strong>@Sales</strong> role${lines.some(l => l.it.contact) ? ", or to the contact named on an item" : ""}.</li></ol>
         <div class="dlg-actions"><button type="button" class="btn" data-copy-order>Copy order</button><a class="btn ghost" href="${esc(DISCORD)}" target="_blank" rel="noopener" data-discord>Open the Discord server</a><button type="button" class="linkish" data-clear>Clear the list</button></div>`
-      : `<p>Your order list is empty. Open any good or service to add it.</p>`}`;
+      : `${cleared ? `<p class="ol-cleared" role="status">The list was cleared. <button type="button" class="linkish" data-undo>Undo</button></p>` : ""}
+        <p>Your order list is empty. Open any good or service and choose <em>Add to order list</em>.</p>
+        <p class="fine">The list is saved in this browser only. It is not sent to the company until you copy it and send it on Discord, and it does not follow you to another device.</p>`}`;
+    restoreFocus(od, focusWas);
+  }
+  // Re-drawing the list would drop the keyboard focus; put it back on the same control, or on a
+  // neighbour when its row is gone.
+  function focusMark(od) {
+    const a = document.activeElement;
+    if (!a || !od.contains(a)) return null;
+    const row = a.closest("tr[data-k]");
+    const sel = a.matches("[data-ostep='1']") ? "[data-ostep='1']" : a.matches("[data-ostep='-1']") ? "[data-ostep='-1']"
+      : a.classList.contains("ol-qty") ? ".ol-qty" : a.classList.contains("ol-x") ? ".ol-x" : a.id ? "#" + a.id : a.matches("[data-clear]") ? "[data-undo]" : null;
+    const rows = [...od.querySelectorAll("tr[data-k]")];
+    return { k: row && row.dataset.k, i: row ? rows.indexOf(row) : -1, sel };
+  }
+  function restoreFocus(od, m) {
+    if (!m) return;
+    let t = null;
+    if (m.k) {
+      const row = od.querySelector(`tr[data-k="${CSS.escape(m.k)}"]`);
+      if (row) t = row.querySelector(m.sel || ".ol-qty");
+      if (t && t.disabled) t = row.querySelector(".ol-qty");
+      if (!row) { const rows = od.querySelectorAll("tr[data-k]"); const next = rows[Math.min(m.i, rows.length - 1)]; t = next && next.querySelector(".ol-x"); }
+    } else if (m.sel) t = od.querySelector(m.sel);
+    (t || od.querySelector("[data-close]")).focus();
   }
   function orderText() {
     const lines = order.map(l => lineFor(byKey(l.k), l.q)).filter(l => l.it);
@@ -514,7 +559,14 @@
       const x = e.target.closest(".ol-x");
       if (x) { setQty(x.closest("tr").dataset.k, 0); return; }
       if (e.target.closest(".title-btn")) { od.close(); return; } // the item window opens from the shared handler
-      if (e.target.closest("[data-clear]")) { order = []; saveOrder(); renderOrderFab(); renderOrder(); return; }
+      if (e.target.closest("[data-clear]")) { cleared = order; order = []; saveOrder(); renderOrderFab(); renderOrder(); return; }
+      if (e.target.closest("[data-undo]")) { order = cleared || []; cleared = null; saveOrder(); renderOrderFab(); renderOrder(); const q = od.querySelector(".ol-qty"); if (q) q.focus(); return; }
+      const st = e.target.closest("[data-ostep]");
+      if (st) {
+        const row = st.closest("tr"), k = row.dataset.k;
+        setQty(k, Math.max(1, qtyOf(k) + Number(st.dataset.ostep)));
+        return;
+      }
       const c = e.target.closest("[data-copy-order]");
       if (c) {
         const missing = !orderMeta.where;
@@ -661,17 +713,27 @@
         const url = new URL(ROOT + "item/" + encodeURIComponent(dlg.dataset.item) + "/", location.href).href;
         copyText(url, () => { copy.textContent = "Link copied"; setTimeout(() => { copy.textContent = "Copy link to this item"; }, 2000); });
       }
+      const step = e.target.closest("[data-step]");
+      if (step) {
+        const box = dlg.querySelector("#dlg-qty");
+        const q = parseNumber(box.value);
+        box.value = String(Math.max(1, (q > 0 ? Math.round(q) : 0) + Number(step.dataset.step)));
+        box.classList.remove("bad");
+        return;
+      }
       const add = e.target.closest("[data-add]");
       if (add) {
         const q = parseNumber(dlg.querySelector("#dlg-qty").value);
         if (!(q > 0)) { dlg.querySelector("#dlg-qty").classList.add("bad"); return; }
         setQty(dlg.dataset.item, q);
         dlg.querySelector(".dlg-order").outerHTML = orderControlsHTML(currentItem(), "Added to your order list.");
+        dlg.querySelector("[data-add]").focus();
       }
       const rem = e.target.closest("[data-remove]");
       if (rem) {
         setQty(dlg.dataset.item, 0);
         dlg.querySelector(".dlg-order").outerHTML = orderControlsHTML(currentItem(), "Removed from your order list.");
+        dlg.querySelector("[data-add]").focus();
       }
       if (e.target.closest("[data-open-order]")) { dlg.close(); openOrder(); }
     });
@@ -700,7 +762,7 @@
       s.hidden = false;
       s.textContent = "These are example items. Connect the Catalog tab of the company sheet in js/config.js to show the real catalog.";
     }
-    renderNotices(); renderTools();
+    renderNotices(); renderTools(); renderToggles();
     renderChips(); renderGoods(); renderServices(); renderStoreFilter(); renderStores();
     loadOrder(); renderOrderFab();
     // Sections such as a division's are built after the page loads, so the browser

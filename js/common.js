@@ -42,6 +42,46 @@
     return ["y", "yes", "true", "1", "active", "x"].includes(s);
   }
 
+  // ---------- Loading the company sheet ----------
+  // Each tab of the sheet is saved in this browser after every successful load. If the sheet
+  // is slow (over 2.5 seconds) or cannot be reached, the page uses the saved copy at once and
+  // says so in a bar under the header; if a newer copy arrives later, the bar offers a reload.
+  // Saved copies older than 30 days are not used.
+  const CACHE_MAX = 30 * 86400000, WAIT = 2500;
+  function cacheGet(key) {
+    try { const v = JSON.parse(localStorage.getItem("si-cache:" + key) || "null"); return v && Date.now() - v.at < CACHE_MAX ? v : null; }
+    catch (e) { return null; }
+  }
+  function cacheSet(key, t) { try { localStorage.setItem("si-cache:" + key, JSON.stringify({ at: Date.now(), t })); } catch (e) { /* storage full or blocked */ } }
+  let staleBar = null;
+  function staleNote(at, fresh) {
+    if (!staleBar) {
+      staleBar = document.createElement("div");
+      staleBar.className = "stale-bar"; staleBar.setAttribute("role", "status");
+      const band = document.querySelector(".band");
+      if (band) band.after(staleBar); else document.body.prepend(staleBar);
+    }
+    const when = new Date(at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    staleBar.innerHTML = fresh
+      ? `<div class="wrap"><span>Newer information from the company sheet has arrived.</span> <button type="button" class="btn small" onclick="location.reload()">Reload the page</button></div>`
+      : `<div class="wrap"><span>The company sheet is slow to respond, so this page shows the copy saved in your browser on ${esc(when)}.</span></div>`;
+  }
+  async function sheetText(url) {
+    const key = url;
+    const net = fetch(url + (url.includes("?") ? "&" : "?") + "nocache=" + Date.now(), { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(t => { cacheSet(key, t); return t; });
+    const saved = cacheGet(key);
+    if (!saved) return net;
+    try {
+      const t = await Promise.race([net, new Promise(res => setTimeout(() => res(null), WAIT))]);
+      if (t !== null) return t;
+    } catch (e) { /* the sheet could not be reached: use the saved copy */ }
+    staleNote(saved.at, false);
+    net.then(t => { if (t !== saved.t) staleNote(saved.at, true); else if (staleBar) staleBar.remove(); }, () => {});
+    return saved.t;
+  }
+
   // ---------- Constants ----------
   const C = {};          // key -> value in use
   const meta = {};       // key -> { spec, from: "sheet" | "default" }
@@ -58,10 +98,7 @@
       return status;
     }
     try {
-      const sep = url.includes("?") ? "&" : "?";
-      const res = await fetch(url + sep + "nocache=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const rows = parseCSV(await res.text());
+      const rows = parseCSV(await sheetText(url));
       const seen = new Set();
       rows.forEach(r => {
         const key = (r[0] || "").trim();
@@ -265,10 +302,13 @@
   async function loadCatalog() {
     const url = (window.CATALOG_CSV_URL || "").trim();
     const example = !url;
-    const src = example ? (window.SITE_ROOT || "") + "catalog-template.csv" : url + (url.includes("?") ? "&" : "?") + "nocache=" + Date.now();
-    const res = await fetch(src, { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return Object.assign(parseCatalog(await res.text(), example), { example });
+    let text;
+    if (example) {
+      const res = await fetch((window.SITE_ROOT || "") + "catalog-template.csv", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      text = await res.text();
+    } else text = await sheetText(url);
+    return Object.assign(parseCatalog(text, example), { example });
   }
 
   // Contract jobs come from their own Contracts tab (CONTRACTS_CSV_URL in js/config.js).
@@ -279,9 +319,7 @@
     const url = (window.CONTRACTS_CSV_URL || "").trim();
     const onlyJobs = r => Object.assign(r, { items: r.items.filter(i => i.type === "contract") });
     if (url) {
-      const res = await fetch(url + (url.includes("?") ? "&" : "?") + "nocache=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return onlyJobs(Object.assign(parseCatalog(await res.text(), false, { type: "contract", aliases: CONTRACT_ALIASES }), { example: false }));
+      return onlyJobs(Object.assign(parseCatalog(await sheetText(url), false, { type: "contract", aliases: CONTRACT_ALIASES }), { example: false }));
     }
     if (!(window.CATALOG_CSV_URL || "").trim()) {
       const res = await fetch((window.SITE_ROOT || "") + "contracts-template.csv", { cache: "no-store" });

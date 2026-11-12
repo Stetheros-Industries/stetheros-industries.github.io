@@ -1,0 +1,43 @@
+# Opens every main page in a real browser after each change to the site's code, on a computer
+# screen and a phone screen, and fails if a page breaks (see .github/scripts/smoke_test.js).
+# GitHub emails the repository owner when a run fails. Runs can also be started by hand from
+# the Actions tab (Check the site → Run workflow).
+name: Check the site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "js/**"
+      - "assets/*.css"
+      - "**/*.html"
+      - "policy/*.md"
+      - "*.csv"
+      - ".github/scripts/smoke_test.js"
+      - ".github/workflows/site-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install the test browser
+        run: |
+          npm install --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+
+      - name: Open every page
+        run: |
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          sleep 1
+          node .github/scripts/smoke_test.js

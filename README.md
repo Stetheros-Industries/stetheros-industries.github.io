@@ -134,12 +134,18 @@ The file `.github/workflows/site-files.yml` runs on GitHub's servers, at no cost
 - makes the small picture copies described above, and
 - builds a page for every good and service at `item/<id>/` from the Catalog tab. When someone pastes an item's link into Discord, the preview shows the item's name, price (with any current sale), description, and picture. Opening the link takes the visitor to the item in the catalog. The **Copy link to this item** button gives these links. A link to an item added since the last run still works: it opens the catalog at that item, without the preview, until the next run.
 
+- stamps every link to the stylesheet and scripts with a short code taken from that file (`style.css?v=3c488a0e`), so a changed file reaches visitors at once instead of an old copy kept by their browser. Editing a file on GitHub is enough; the stamps update themselves within a few minutes.
+
+A second workflow, `.github/workflows/site-check.yml` (**Check the site**), runs after every change to the site's code. It opens every main page in a real browser, on a computer screen and a phone screen, using the example data, and fails if a page shows a script error, does not fill in, or is wider than a phone. GitHub emails the repository owner when a run fails; the run's log lists what broke.
+
 If a run fails with a permissions error, open **Settings → Actions → General → Workflow permissions**, choose **Read and write permissions**, save, and run it again. GitHub pauses hourly runs after 60 days without any change to the repository; the Actions tab then shows a button to turn them back on.
 
 ### Features visitors use
 
 - **Order list.** Visitors open a good or service, choose a quantity, and add it to an order list. The list shows an estimated total with their discount, any sale, and bulk prices; asks for their in-game name and a store to collect from (or delivery); and copies the whole order as a message for the @Sales role on Discord. The list is kept in the visitor's own browser; the site sends nothing.
-- **Sort and filter.** Goods and services can be sorted by price, newest, or name. "Featured" follows the `sort` column.
+- **Sort and filter.** Goods and services can be sorted by price, newest, or name. "Featured" follows the `sort` column. On phones the category buttons sit in one row that scrolls sideways, and sorting and the other filters fold behind a **Sort and filter** button, which shows how many settings differ from the default.
+- **Saved copy of the sheet.** Each page saves the last copy of the sheet it loaded in the visitor's browser. If Google is slow (over 2.5 seconds) or down, the page shows the saved copy at once and says so in a bar under the header; if newer data then arrives, the bar offers a reload. Copies older than 30 days are not used.
+- **Policy versions.** The policy page has three versions, chosen at the top of the side menu: the full document, **Members** (the Member Quick Reference), and **Governments** (Relations with Nations and Governments). A link can open a version directly: `policy/?doc=members` or `policy/?doc=nations`, and a clause link copied from a version opens that version. A **Go to §** box jumps to any clause; a reference to a clause that a shorter version leaves out opens it in the full document. The page prints cleanly, without the menus.
 - **Links.** Every policy clause has a **Copy link** button. It gives a link such as `/policy/8.5/`, which shows that clause's number, title, and opening words when pasted into Discord, then opens the clause. These pages are rebuilt automatically whenever `policy/policy.md` changes; do not edit the numbered folders in `policy/`. Each calculator has **Copy a link to these values**, which opens the calculator with the same numbers filled in. Unknown addresses show a "page not found" page with links back into the site.
 
 ## 3. Routine updates
@@ -148,7 +154,20 @@ If a run fails with a permissions error, open **Settings → Actions → General
 - **Sales:** a sale is a promotional discount under §3.7 of the policy. Before entering one, get approval from the CEO or the board and the consent of every member who supplies the item from production they own. Then put the percentage in the item's `sale` column, and optionally a `sale_until` date so it ends by itself. Clear the cell to end a sale early.
 - **Members:** add, edit, or hide `member` rows on the Catalog tab. The About page changes on the next reload.
 - **Constants:** edit the Constants tab and update `last_updated` there.
-- **Policy document:** in Claude, click the document's name → **Export → Markdown**, rename the file `policy.md`, and upload it into the repository's **`policy` folder**, replacing the old one.
+- **Policy document:** in Claude, click the document's name → **Export → Markdown**, rename the file `policy.md`, and upload it into the repository's **`policy` folder**, replacing the old one. Do the same for the Member Quick Reference (`policy/members.md`) and Relations with Nations and Governments (`policy/nations.md`) whenever they change, so the three versions on the site stay in step.
+- **Checking the sheet:** open `https://stetheros-industries.github.io/check/` (it is not linked from the site; bookmark it). It reads all three tabs the way the site does and lists, by row number, anything the site cannot use: a price or pay that is not a number, a date it cannot read, a picture missing from `images/` (names must match exactly, including capital letters), a store name in `locations` that matches no store, a `brand` that matches no division, a repeated id, an unknown `type`, `stock`, or `status`, and a misspelled column heading. Run it after a large edit.
+
+**Preventing typos in the sheet.** Google Sheets can limit a column to a fixed list, which stops most of the mistakes the check page finds. Select the column (for example `type` on the Catalog tab), choose **Data → Data validation → Add rule → Dropdown**, and enter the allowed values. Suggested lists:
+
+| Tab | Column | Allowed values |
+|---|---|---|
+| Catalog | `type` | good, service, store, member, brand, nation, notice |
+| Catalog | `stock` | in stock, low, out of stock, made to order |
+| Catalog | `visible`, `protected` | yes, no |
+| Contracts | `status` | open, taken, closed |
+| Contracts | `visible` | yes, no |
+
+For date columns (`listed`, `sale_from`, `sale_until`, `deadline`), use **Data validation → Is valid date**; for `price`, `pay`, `bulk_min`, and `sort`, use **Is a number**. Choose **Reject the input** so a wrong value cannot be entered.
 
 The Markdown export leaves out images. The policy page puts the formulas back from `js/doc-formulas.js`, keyed by clause number. If a revision changes a formula itself, `js/doc-formulas.js`, `js/formulas.js` and `js/calculators.js` need updating too.
 
@@ -163,7 +182,9 @@ The Markdown export leaves out images. The policy page puts the formulas back fr
 | `js/header.js` | Keeps the header pinned at the top while scrolling, and adds the back-to-top button on phones |
 | `assets/share-card.png` | The image shown when a link is shared on Discord and similar apps |
 | `calculator/index.html`, `js/app.js`, `js/calculators.js`, `js/formulas.js` | Calculator |
-| `policy/index.html`, `policy/policy.md`, `js/policy.js`, `js/doc-formulas.js` | Policy page and its text |
+| `policy/index.html`, `policy/policy.md`, `policy/members.md`, `policy/nations.md`, `js/policy.js`, `js/doc-formulas.js` | Policy page and the text of its three versions |
+| `check/index.html`, `js/check.js` | Sheet check page (not linked from the site) |
+| `sitemap.xml`, `robots.txt` | Tell search engines which pages exist |
 | `js/config.js` | Sheet links, starting values, and allowed ranges for constants |
 | `js/common.js` | Shared loading of both sheet tabs, and formatting |
 | `assets/` | Stylesheet, logo, and icons |
@@ -171,7 +192,8 @@ The Markdown export leaves out images. The policy page puts the formulas back fr
 | `404.html` | The "page not found" page, which also forwards item links that have no page yet |
 | `item/` | Link-preview pages for each item, built automatically. Do not edit. |
 | `images/opt/`, `images/thumb/`, `images/og/` | Small copies of the pictures, built automatically. Do not edit. |
-| `.github/workflows/site-files.yml`, `.github/scripts/` | The automatic picture and item-page updates |
+| `.github/workflows/site-files.yml`, `.github/scripts/` | The automatic picture, link-page, and version-stamp updates |
+| `.github/workflows/site-check.yml`, `.github/scripts/smoke_test.js` | The automatic page check after each change |
 | `contracts-template.csv` | Starting Contracts tab. The site shows it as example jobs until a sheet is connected. |
 | `contractors/` | The Contractors page, and link-preview pages for each open job (built automatically; do not edit the folders inside it). |
 | `catalog-template.csv`, `constants-template.csv` | Starting tabs for the sheet. The site shows `catalog-template.csv` as example items until the Catalog link is set. |

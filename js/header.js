@@ -25,7 +25,7 @@
   const top = document.createElement("button");
   top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
   top.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>';
-  top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   document.body.appendChild(top);
   const showTop = () => top.classList.toggle("show", window.scrollY > 900);
   window.addEventListener("scroll", showTop, { passive: true });

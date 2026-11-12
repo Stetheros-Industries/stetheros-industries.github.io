@@ -5,7 +5,8 @@ clause (its number, title, and opening words) when pasted into Discord or a simi
 and opens the policy page at the clause. Discord never sees the part of a link after "#",
 so policy/index.html#s8-5 alone would always show the same preview.
 
-Reads policy/policy.md. Pages for clauses that no longer exist are deleted.
+Reads policy/policy.md. Pages for clauses that no longer exist are deleted. A query on the
+link, such as ?doc=members, is passed on to the policy page, so the link opens that version.
 """
 import html, json, os, re, shutil, sys
 
@@ -94,7 +95,7 @@ def page(num, title, desc, section):
 <meta name="theme-color" content="#c4561f">
 <link rel="icon" type="image/png" href="../../assets/icon-192.png">
 <meta http-equiv="refresh" content="0; url={target}">
-<script>location.replace({json.dumps(target)});</script>
+<script>location.replace({json.dumps(target)}.replace("#", location.search + "#"));</script>
 <style>body{{background:#0f151b;color:#e5eaef;font:16px system-ui,sans-serif;padding:40px}}a{{color:#79a6dd}}</style>
 </head>
 <body>
