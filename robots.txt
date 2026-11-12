@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://stetheros-industries.github.io/sitemap.xml
