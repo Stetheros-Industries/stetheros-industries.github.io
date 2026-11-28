@@ -777,3 +777,45 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .order-table .stepper input { width: 3.6em; }
 .ol-cleared { padding: 8px 12px; border-radius: var(--radius); background: var(--sunken); }
 .hub > * { min-width: 0; } /* lets the scrolling chip row stay inside the page on phones */
+
+
+/* ---------- Motion ----------
+   Kept short and only where it shows a change. Everything here is switched off for visitors
+   whose device asks for reduced motion (see the prefers-reduced-motion rule near the top). */
+
+/* Item and order windows fade in with a slight rise; browsers that cannot animate a closing
+   window simply close it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .item-dialog { opacity: 0; transform: translateY(8px) scale(0.98);
+    transition: opacity 0.16s ease, transform 0.16s ease, overlay 0.16s allow-discrete, display 0.16s allow-discrete; }
+  .item-dialog[open] { opacity: 1; transform: none; }
+  @starting-style { .item-dialog[open] { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  .item-dialog::backdrop { background-color: rgba(8, 12, 18, 0);
+    transition: background-color 0.16s ease, overlay 0.16s allow-discrete, display 0.16s allow-discrete; }
+  .item-dialog[open]::backdrop { background-color: rgba(8, 12, 18, 0.62); }
+  @starting-style { .item-dialog[open]::backdrop { background-color: rgba(8, 12, 18, 0); } }
+}
+
+/* The count on the Order list button bumps when an item is added. */
+.order-fab b.bump { animation: fab-bump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes fab-bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
+
+/* A job opened from a link is outlined, then the outline fades. */
+.job.is-target { animation: target-fade 2.6s ease-in 0.2s forwards; }
+@keyframes target-fade { 0%, 45% { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); } 100% { border-color: var(--line); box-shadow: 0 0 0 1px transparent; } }
+
+/* Placeholder cards while the sheet loads; a soft sheen passes over them. */
+.skel { pointer-events: none; }
+.skel-thumb { aspect-ratio: 4 / 3; background: var(--sunken); }
+.skel-body, .job.skel .job-main { display: grid; gap: 10px; padding: 14px 16px 18px; }
+.skel-line { display: block; height: 11px; border-radius: 4px; background: var(--sunken); }
+.skel-line.big { height: 18px; }
+.skel-line.w30 { width: 30%; } .skel-line.w40 { width: 40%; } .skel-line.w50 { width: 50%; } .skel-line.w60 { width: 60%; }
+.skel-line.w70 { width: 70%; } .skel-line.w80 { width: 80%; } .skel-line.w90 { width: 90%; }
+.job.skel { min-height: 150px; }
+.skel-thumb, .skel-line {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+  background-size: 250% 100%; background-repeat: no-repeat; animation: skel-sheen 1.4s linear infinite; }
+@keyframes skel-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.job.skel { grid-template-columns: minmax(0, 1fr); }
+.job.skel .job-main { padding: 4px 0; }
