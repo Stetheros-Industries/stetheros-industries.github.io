@@ -143,8 +143,16 @@
   function scrollToHash() {
     if (!location.hash) return;
     const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (t) t.scrollIntoView();
+    if (t) { mark(t); t.scrollIntoView(); }
   }
+  // Marks the clause a link or the "Go to §" box led to; the mark fades after two seconds.
+  // (The browser's own :target mark misses clauses added after the page opened.)
+  function mark(el) {
+    document.querySelectorAll(".doc .is-jump").forEach(x => x.classList.remove("is-jump"));
+    void el.offsetWidth;
+    el.classList.add("is-jump");
+  }
+  window.addEventListener("hashchange", scrollToHash);
 
   function load(md) {
     doc.innerHTML = marked.parse(placeholderToDiv(md), { gfm: true });
@@ -208,8 +216,7 @@
       jumpMsg.hidden = true;
       history.replaceState(null, "", location.pathname + location.search + "#" + id);
       el.scrollIntoView();
-      document.querySelectorAll(".doc .is-jump").forEach(x => x.classList.remove("is-jump"));
-      el.classList.add("is-jump");
+      mark(el);
       return;
     }
     jumpMsg.hidden = false;

@@ -113,7 +113,7 @@
     const m = location.hash.match(/^#job-(.+)$/);
     const el = m && document.getElementById("job-" + decodeURIComponent(m[1]));
     document.querySelectorAll(".job.is-target").forEach(x => x.classList.remove("is-target"));
-    if (el) { el.classList.add("is-target"); el.scrollIntoView({ block: "start" }); }
+    if (el) { void el.offsetWidth; el.classList.add("is-target"); el.scrollIntoView({ block: "start" }); }
   }
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-copy-job]");

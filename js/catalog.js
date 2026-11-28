@@ -435,13 +435,27 @@
       ${bulk}${msg ? `<span class="dlg-order-msg" role="status">${esc(msg)}</span>` : ""}
     </div>`;
   }
+  // The count on the Order list button bumps when an item is added. The button sits behind
+  // the item window, so the bump waits until that window closes.
+  let fabCount = null, fabBumpDue = false;
+  function bumpFab() {
+    const b = $("#order-fab [data-count]");
+    if (!b) return;
+    b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+  }
   function renderOrderFab() {
     const fab = $("#order-fab");
     if (!fab) return;
     fab.hidden = !order.length;
     fab.querySelector("[data-count]").textContent = order.length;
     document.body.classList.toggle("has-order", order.length > 0);
+    if (fabCount !== null && order.length > fabCount) {
+      const dlg = $("#item-dialog");
+      if (dlg && dlg.open) fabBumpDue = true; else bumpFab();
+    }
+    fabCount = order.length;
   }
+  if ($("#item-dialog")) $("#item-dialog").addEventListener("close", () => { if (fabBumpDue) { fabBumpDue = false; setTimeout(bumpFab, 120); } });
   // The customer's discount, named for the order: "Prunian citizen or government", and so on.
   function customerDiscName() {
     return { home: "Prunian citizen or government", plan: "Stetheros Compact", custom: "other" }[discChoice] || "customer";
