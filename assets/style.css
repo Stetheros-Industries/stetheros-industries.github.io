@@ -483,10 +483,11 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 
 /* ---------- Announcement banner ---------- */
 /* Notices: a strip under the sticky header (js/notices.js), and the tab they fold into. */
-.notice-strip { border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
-.notice-strip .wrap { display: grid; gap: 6px; padding-block: 7px; }
-.hnotice { --c: var(--steel); display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 12px; border-left: 3px solid var(--c); border-radius: 3px;
-  background: color-mix(in srgb, var(--c) 13%, var(--band)); transform-origin: right center; overflow: hidden; }
+.notice-strip { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+/* Each notice fills the whole width of the header; its text and × line up with the page. */
+.hnotice { --c: var(--steel); background: color-mix(in srgb, var(--c) 22%, var(--band)); border-bottom: 1px solid color-mix(in srgb, var(--c) 45%, var(--band)); overflow: hidden; }
+.hnotice:last-child { border-bottom: 0; }
+.notice-strip .hnotice .wrap { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
 /* The notice colour comes from its category (js/notices.js); only the site's own colours. */
 .hnotice.c-orange { --c: var(--accent); } .hnotice.c-yellow { --c: var(--warn); } .hnotice.c-red { --c: var(--bad); }
 .hnotice.c-green { --c: var(--good); } .hnotice.c-teal { --c: var(--teal); } .hnotice.c-navy { --c: var(--navy-edge); }
