@@ -2,7 +2,9 @@
 // header so they stay in view while scrolling.
 //   name         the headline (bold)            description  the text
 //   sale_from, sale_until   the first and last day it shows (both empty: always)
-//   category     "warning" for amber, "sale" for orange; anything else is neutral
+//   category     the colour: blue (also used when empty), orange, yellow, red, green, teal,
+//                navy, or purple; the site's own colours only. "sale" means orange and
+//                "warning" yellow, as before.
 //   page         where it shows: goods (the catalog; also used when empty), contractors, or both
 // Closing a notice folds it into a small tab at the side of the header; the tab shows how many
 // notices are folded and opens them all again. Folded notices are remembered in the visitor's
@@ -13,6 +15,17 @@
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
+  // The colours a notice may use, all taken from the rest of the site (see assets/style.css).
+  const COLOURS = {
+    blue: /^(blue|steel|light blue|info)/, orange: /^(orange|sale|promo|accent)/, yellow: /^(yellow|amber|gold|warn|alert|caution)/,
+    red: /^(red|urgent|danger|important)/, green: /^(green|good|success)/, teal: /^(teal|cyan|aqua|new)/,
+    navy: /^(navy|dark blue|compact)/, purple: /^(purple|lavender|violet|lilac)/
+  };
+  function colourOf(n) {
+    const v = String(n.category || "").trim().toLowerCase();
+    return Object.keys(COLOURS).find(k => COLOURS[k].test(v)) || "blue";
+  }
+  SI.noticeColour = colourOf;
   function pagesOf(n) {
     const v = String(n.page || "").toLowerCase();
     if (!v.trim()) return ["goods"];
@@ -58,8 +71,7 @@
       const open = active.filter(n => !folded(n)), shut = active.length - open.length;
       strip.hidden = !open.length;
       strip.innerHTML = `<div class="wrap">${open.map(n => {
-        const tone = /warn|alert|urgent/i.test(n.category) ? " warn" : /sale|promo/i.test(n.category) ? " sale" : "";
-        return `<div class="hnotice${tone}" data-nid="${esc(noticeId(n))}">
+        return `<div class="hnotice c-${colourOf(n)}" data-nid="${esc(noticeId(n))}">
           <p><strong>${esc(n.name)}</strong>${n.description ? ` ${esc(n.description)}` : ""}${n.saleUntil ? ` <span class="notice-until">Until ${esc(fmtDate(n.saleUntil))}.</span>` : ""}</p>
           <button type="button" class="notice-x" aria-label="Fold this notice away">&times;</button></div>`;
       }).join("")}</div>`;

@@ -120,6 +120,8 @@
         if (!storeNames.has(loc.toLowerCase()) && !storeNations.has(loc.toLowerCase()))
           found.push(finding("warn", row, it, `locations names "${loc}", which is not the name of a store or the nation of a store. The item is not marked as sold there.`));
       });
+      if (/^(notice|announce|banner)/i.test(type) && get("category") && !/^(blue|steel|light blue|info|orange|sale|promo|accent|yellow|amber|gold|warn|alert|caution|red|urgent|danger|important|green|good|success|teal|cyan|aqua|new|navy|dark blue|compact|purple|lavender|violet|lilac)/i.test(get("category").trim()))
+        found.push(finding("warn", row, it, `The notice colour "${get("category")}" is not one the site offers, so it is shown in blue. Use blue, orange, yellow, red, green, teal, navy, or purple.`));
       const page = get("page");
       if (/^(notice|announce|banner)/i.test(type) && page && !/(all|both|every|good|catalog|shop|store|item|product|contract|job|work)/i.test(page))
         found.push(finding("warn", row, it, `page "${page}" is not one the site knows, so this notice shows nowhere. Use goods, contractors, or both.`));
