@@ -70,11 +70,11 @@
     function draw(grow) {
       const open = active.filter(n => !folded(n)), shut = active.length - open.length;
       strip.hidden = !open.length;
-      strip.innerHTML = `<div class="wrap">${open.map(n => {
-        return `<div class="hnotice c-${colourOf(n)}" data-nid="${esc(noticeId(n))}">
+      strip.innerHTML = open.map(n => {
+        return `<div class="hnotice c-${colourOf(n)}" data-nid="${esc(noticeId(n))}"><div class="wrap">
           <p><strong>${esc(n.name)}</strong>${n.description ? ` ${esc(n.description)}` : ""}${n.saleUntil ? ` <span class="notice-until">Until ${esc(fmtDate(n.saleUntil))}.</span>` : ""}</p>
-          <button type="button" class="notice-x" aria-label="Fold this notice away">&times;</button></div>`;
-      }).join("")}</div>`;
+          <button type="button" class="notice-x" aria-label="Fold this notice away">&times;</button></div></div>`;
+      }).join("");
       tab.hidden = !shut;
       tab.innerHTML = `${ICON}<b>${shut}</b><span class="visually-hidden"> folded notice${shut === 1 ? "" : "s"}; show</span>`;
       tab.title = `Show ${shut} folded notice${shut === 1 ? "" : "s"}`;
