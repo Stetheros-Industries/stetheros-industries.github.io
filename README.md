@@ -52,7 +52,7 @@ You may already have the constants sheet from the calculator. Add the catalog to
 | `contact` | Optional. Who to message about this item, for example `@IsoKamakazi`. Leave it empty and the site says to message someone with the @Sales role. |
 | `listed` | Optional. The date the item was added, as `2026-11-01` or `11/1/2026`. The item shows a teal **New** label for 8 days, counting that day, and the label then disappears by itself. |
 | `image` | A file name in the `images/` folder (for example `iron-ingots.png` or `stetheros-store.png`), or a full `https://` link. Leave it empty for a plain tile. Goods use a 4:3 picture; stores use a wider one, about 16:9. |
-| `stock` | Optional. `in stock`, `low`, `out of stock`, or `made to order`. Cards show Low stock, Out of stock, and Made to order; the item window also shows In stock. When any good is out of stock, a **Hide out of stock** box appears above the goods. Leave it empty to show nothing. |
+| `stock` | Optional. Availability: `in stock`, `low`, `out of stock`, or `unavailable` (the last two mean the same). Add `made to order` for items built when ordered, alone or with an availability after a comma: `made to order, unavailable`. Made-to-order items show a **Made to order** label, and their availability reads Available, Limited availability, or Unavailable instead of In stock, Low stock, or Out of stock. Cards show everything except In stock and Available, which only the item window shows. Goods and services that are out of stock or unavailable are dimmed, and a **Hide unavailable** box appears above that list. Leave it empty to show nothing. |
 | `coords` | Stores only, optional. The store's coordinates, as `1200 64 -340` (X Y Z) or `1200 -340` (X Z). Visitors get a **Copy** button that copies them. |
 | `map` | Stores only, optional. A `https://` link to the store on a web map, shown as **Open map**. |
 | `locations` | Optional, for goods and services sold only at some stores. List the stores by their `name`, or whole nations by the nation in a store row's `category` (meaning every store there), separated by commas, for example `Stetheros, Second Example City` or `Prunia`. Leave it empty for items sold everywhere. The card shows **Only at …** or **Select locations**, the item window lists the stores, and a **Sold at** menu appears above the goods and services for picking a store. In an order list, an item the chosen pickup store does not sell is flagged. |
@@ -162,7 +162,7 @@ If a run fails with a permissions error, open **Settings → Actions → General
 | Tab | Column | Allowed values |
 |---|---|---|
 | Catalog | `type` | good, service, store, member, brand, nation, notice |
-| Catalog | `stock` | in stock, low, out of stock, made to order |
+| Catalog | `stock` | in stock, low, out of stock, unavailable, made to order (turn on **Allow multiple selections** so made to order can be combined with one of the others) |
 | Catalog | `visible`, `protected` | yes, no |
 | Contracts | `status` | open, taken, closed |
 | Contracts | `visible` | yes, no |

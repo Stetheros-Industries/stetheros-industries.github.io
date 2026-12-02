@@ -97,11 +97,15 @@
     return (SI.isNew(it) ? ' <span class="new-tag">New</span>' : "") + (saleNow(it) > 0 ? ' <span class="sale-tag">Sale</span>' : "") + (it.example ? ' <span class="ex">Example</span>' : "");
   }
   // Stock from the "stock" column. Cards show only what a buyer needs to know before
-  // opening the item; the item window also shows "In stock".
-  const STOCK = { in: "In stock", low: "Low stock", out: "Out of stock", order: "Made to order" };
+  // opening the item; the item window also shows "In stock" or "Available". A made-to-order
+  // item has its own label, and its availability is worded for work rather than stock.
+  const STOCK = { in: "In stock", low: "Low stock", out: "Out of stock" };
+  const STOCK_MTO = { in: "Available", low: "Limited availability", out: "Unavailable" };
+  function stockLabel(it) { return (it.mto ? STOCK_MTO : STOCK)[it.stock] || ""; }
   function stockTag(it, all) {
-    if (!it.stock || (it.stock === "in" && !all)) return "";
-    return `<span class="stock stock-${it.stock}">${STOCK[it.stock]}</span>`;
+    const mto = it.mto ? '<span class="stock stock-order">Made to order</span>' : "";
+    if (!it.stock || (it.stock === "in" && !all)) return mto;
+    return mto + `<span class="stock stock-${it.stock}">${stockLabel(it)}</span>`;
   }
   // ---------- items sold only at some stores ----------
   // The "locations" column lists store names (the name of a store row) or nations (a store
@@ -205,8 +209,12 @@
   }
   function renderTools() {
     renderStorePick();
-    const ho = $("#hide-out-wrap");
-    if (ho) ho.hidden = !items.some(i => i.type === "good" && i.stock === "out");
+    // "Hide unavailable" appears above a list only when something in it is out of stock or
+    // unavailable; ticking it in either list hides those items in both.
+    [["#hide-out-wrap", "good"], ["#hide-out-svc-wrap", "service"]].forEach(([sel, type]) => {
+      const w = $(sel);
+      if (w) w.hidden = !items.some(i => i.type === type && i.stock === "out");
+    });
     const anyListed = type => items.some(i => i.type === type && i.listed instanceof Date);
     [["#sort-goods", "good"], ["#sort-svc", "service"]].forEach(([sel, type]) => {
       const el = $(sel);
@@ -239,7 +247,7 @@
       </div></article>`;
   }
   function svcHTML(it, withBadge) {
-    return `<article class="svc"><div class="thumb-open svc-thumb" data-item="${esc(itemKey(it))}" aria-hidden="true">${thumbHTML(it)}</div>
+    return `<article class="svc${it.stock === "out" ? " is-out" : ""}"><div class="thumb-open svc-thumb" data-item="${esc(itemKey(it))}" aria-hidden="true">${thumbHTML(it)}</div>
         <div class="svc-main"><p class="cat">${catLine(it)}${tags(it)}</p>${withBadge ? badge(it) : ""}<h3>${titleBtn(it)}</h3>${it.description ? `<p class="desc">${esc(it.description)}</p>` : ""}${tagRow(it)}${moreBtn(it)}</div>
         ${priceHTML(it)}
       </article>`;
@@ -269,7 +277,7 @@
   function renderServices() {
     const all = items.filter(i => i.type === "service");
     const q = svcQuery.trim().toLowerCase();
-    const list = sorted(all.filter(i => matches(i, svcCategory, q)).filter(i => soldAt(i, atStore)), svcSort);
+    const list = sorted(all.filter(i => matches(i, svcCategory, q)).filter(i => !(hideOut && i.stock === "out")).filter(i => soldAt(i, atStore)), svcSort);
     $("#services-list").innerHTML = list.length ? list.map(it => svcHTML(it, true)).join("")
       : all.length ? `<p class="empty-msg">No services match${q ? ` "${esc(svcQuery)}"` : ""}.</p>`
       : `<p class="empty-msg">No services are listed at the moment.</p>`;
@@ -315,7 +323,11 @@
   if ($("#q-svc")) $("#q-svc").addEventListener("input", e => { svcQuery = e.target.value; renderServices(); });
   if ($("#sort-goods")) $("#sort-goods").addEventListener("change", e => { goodsSort = e.target.value; renderGoods(); renderToggles(); });
   if ($("#sort-svc")) $("#sort-svc").addEventListener("change", e => { svcSort = e.target.value; renderServices(); renderToggles(); });
-  if ($("#hide-out")) $("#hide-out").addEventListener("change", e => { hideOut = e.target.checked; renderGoods(); renderToggles(); });
+  document.querySelectorAll("#hide-out, #hide-out-svc").forEach(box => box.addEventListener("change", e => {
+    hideOut = e.target.checked;
+    document.querySelectorAll("#hide-out, #hide-out-svc").forEach(o => { o.checked = hideOut; });
+    renderGoods(); renderServices(); renderToggles();
+  }));
   document.querySelectorAll(".store-pick select").forEach(sel => sel.addEventListener("change", e => {
     atStore = e.target.value;
     document.querySelectorAll(".store-pick select").forEach(o => { o.value = atStore; });
@@ -324,7 +336,7 @@
   // On phones the sort and filter controls fold behind one button, which counts the settings
   // that differ from the default so a hidden filter is never forgotten.
   function renderToggles() {
-    const n = { "tools-goods": (goodsSort !== "featured") + !!atStore + hideOut, "tools-svc": (svcSort !== "featured") + !!atStore };
+    const n = { "tools-goods": (goodsSort !== "featured") + !!atStore + hideOut, "tools-svc": (svcSort !== "featured") + !!atStore + hideOut };
     document.querySelectorAll(".tools-toggle").forEach(b => {
       const k = n[b.getAttribute("aria-controls")] || 0;
       b.textContent = k ? `Sort and filter (${k})` : "Sort and filter";
@@ -489,7 +501,7 @@
     od.innerHTML = `<div class="dlg-head"><div><p class="cat">Kept in this browser only</p><h2 id="order-title">Your order list</h2></div>
         <button type="button" class="dlg-close" data-close aria-label="Close">&times;</button></div>
       ${lines.length ? `<div class="tablewrap"><table class="order-table"><thead><tr><th>Item</th><th class="numc">Quantity</th><th class="numc">Estimate</th><th><span class="visually-hidden">Remove</span></th></tr></thead><tbody>
-        ${lines.map(l => `<tr data-k="${esc(itemKey(l.it))}"><td><button type="button" class="title-btn" data-item="${esc(itemKey(l.it))}">${esc(l.it.name)}</button>${unitWord(l.it) ? `<small>${esc(unitWord(l.it))}</small>` : ""}${l.discs.length ? `<small class="ol-discs">${esc(l.discs.join(" · "))}</small>` : ""}${l.it.stock === "out" ? ' <span class="stock stock-out">Out of stock</span>' : ""}${olWhere(l.it)}</td>
+        ${lines.map(l => `<tr data-k="${esc(itemKey(l.it))}"><td><button type="button" class="title-btn" data-item="${esc(itemKey(l.it))}">${esc(l.it.name)}</button>${unitWord(l.it) ? `<small>${esc(unitWord(l.it))}</small>` : ""}${l.discs.length ? `<small class="ol-discs">${esc(l.discs.join(" · "))}</small>` : ""}${l.it.stock === "out" ? ` <span class="stock stock-out">${stockLabel(l.it)}</span>` : ""}${olWhere(l.it)}</td>
           <td class="numc"><span class="stepper"><button type="button" class="step" data-ostep="-1" aria-label="One fewer ${esc(l.it.name)}"${l.q <= 1 ? " disabled" : ""}>&minus;</button><input class="ol-qty" type="text" inputmode="decimal" value="${esc(String(l.q))}" aria-label="Quantity of ${esc(l.it.name)}"><button type="button" class="step" data-ostep="1" aria-label="One more ${esc(l.it.name)}">+</button></span></td>
           <td class="numc">${l.total === null ? (l.it.type === "service" ? "Quoted" : "On request") : fmt(l.total, "cr")}</td>
           <td><button type="button" class="ol-x" aria-label="Remove ${esc(l.it.name)}">&times;</button></td></tr>`).join("")}
