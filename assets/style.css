@@ -478,8 +478,8 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .stock-out { color: var(--bad); }
 .stock-order { color: var(--steel); }
 .svc-main .stock { margin-top: 4px; }
-.item.is-out .thumb:not(.empty) img { opacity: 0.55; filter: grayscale(0.6); }
-.dlg-stock { margin-top: 12px; margin-bottom: 0; }
+.item.is-out .thumb:not(.empty) img, .svc.is-out .thumb:not(.empty) img { opacity: 0.55; filter: grayscale(0.6); }
+.dlg-stock { margin-top: 12px; margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
 
 /* ---------- Announcement banner ---------- */
 .site-notices { display: grid; gap: 8px; }

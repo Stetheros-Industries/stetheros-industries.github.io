@@ -229,16 +229,21 @@
     return now >= it.listed && now < end;
   }
 
-  // The "stock" column: in stock, low, out of stock, or made to order. Anything else,
-  // or an empty cell, shows no stock label.
-  function parseStock(raw) {
-    const s = String(raw || "").trim().toLowerCase();
-    if (!s) return "";
-    if (/^(out|none|sold|0$|no$)/.test(s)) return "out";
-    if (/^(low|few|limited)/.test(s)) return "low";
-    if (/(order|request|custom|pre)/.test(s)) return "order";
-    if (/^(in|yes|available|ok|plenty|high)/.test(s)) return "in";
+  // The "stock" column holds availability (in stock, low, out of stock, unavailable) and,
+  // separately, whether the item is made to order. The two can be combined with a comma,
+  // e.g. "made to order, unavailable" (a Google Sheets dropdown with multiple selections
+  // writes exactly that). Returns { stock: "in" | "low" | "out" | "", mto: true | false }.
+  // Anything not recognised, or an empty cell, shows no label.
+  function stockWord(t) {
+    if (/^(out|none|sold|0$|no$|unavail|not |n\/a|closed|paused|on hold)/.test(t)) return "out";
+    if (/^(low|few|limited)/.test(t)) return "low";
+    if (/(order|request|custom|pre)/.test(t)) return "mto";
+    if (/^(in|yes|available|ok|plenty|high|open)/.test(t)) return "in";
     return "";
+  }
+  function parseStock(raw) {
+    const words = String(raw || "").toLowerCase().split(/[,;/+&]|\band\b/).map(t => t.trim()).filter(Boolean).map(stockWord);
+    return { stock: words.find(w => w && w !== "mto") || "", mto: words.includes("mto") };
   }
 
   // opts.type: the type of every row when the sheet has no "type" column (the Contracts tab).
@@ -279,7 +284,8 @@
         gallery: get(r, "gallery").split(/[,\n]+/).map(s => s.trim()).filter(Boolean),
         contact: get(r, "contact"),
         listed: parseDate(get(r, "listed"), false),
-        stock: parseStock(get(r, "stock")),
+        stock: parseStock(get(r, "stock")).stock,
+        mto: parseStock(get(r, "stock")).mto,
         protect: get(r, "protected"),
         deadline: parseDate(get(r, "deadline"), true),
         timeAllowed: get(r, "time_allowed"),

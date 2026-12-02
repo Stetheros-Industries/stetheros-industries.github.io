@@ -15,7 +15,8 @@
     "where", "job", "kind", "time", "time allowed", "open until", "paid by"];
   const TYPE_RE = /^(good|goods|item|serv|store|shop|location|member|brand|division|nation|compact|notice|announce|banner|contract|job|bounty)/i;
   const BOOL_WORDS = ["y", "yes", "true", "1", "active", "x", "n", "no", "false", "0", "hidden", "hide", "inactive"];
-  const STOCK_RE = /^(out|none|sold|0$|no$|low|few|limited|in|yes|available|ok|plenty|high)|(order|request|custom|pre)/i;
+  // Each part of the stock cell (split at commas) must be a known word; see parseStock in common.js.
+  const STOCK_WORD = /^(out|none|sold|0$|no$|unavail|not |n\/a|closed|paused|on hold|low|few|limited|in|yes|available|ok|plenty|high|open)|(order|request|custom|pre)/i;
   const STATUS_RE = /^(open|closed|filled|done|complete|cancel|taken|claimed|in progress|progress|assigned)/i;
 
   // One finding: level is "error" (the site shows it wrongly or not at all), "warn" (probably
@@ -107,7 +108,10 @@
       const until = parseDate(get("sale_until"), true);
       if (sale && until instanceof Date && until < new Date()) found.push(finding("info", row, it, `The sale ended on ${get("sale_until")}, so it is no longer shown.`));
       const stock = get("stock");
-      if (stock && !STOCK_RE.test(stock)) found.push(finding("warn", row, it, `stock "${stock}" is not a value the site knows, so no stock label is shown. Use in stock, low, out, or made to order.`));
+      const badStock = stock.split(/[,;/+&]|\band\b/i).map(t => t.trim()).filter(t => t && !STOCK_WORD.test(t));
+      if (badStock.length) found.push(finding("warn", row, it, `stock "${stock}" contains "${badStock.join('", "')}", which the site does not know, so that part shows no label. Use in stock, low, out of stock, unavailable, or made to order (made to order can be combined with one of the others, e.g. "made to order, unavailable").`));
+      const kinds = stock.split(/[,;/+&]|\band\b/i).map(t => t.trim().toLowerCase()).filter(t => t && !/(order|request|custom|pre)/.test(t));
+      if (kinds.length > 1) found.push(finding("warn", row, it, `stock "${stock}" gives more than one availability; only "${kinds[0]}" is used.`));
       const sort = get("sort");
       if (sort && isNaN(parseNumber(sort))) found.push(finding("warn", row, it, `sort "${sort}" is not a number, so the item goes to the end of its category.`));
       const brand = get("brand");
