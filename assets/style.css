@@ -819,3 +819,4 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 @keyframes skel-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 .job.skel { grid-template-columns: minmax(0, 1fr); }
 .job.skel .job-main { padding: 4px 0; }
+.notices-hidden { margin: 0; font-size: 13px; color: var(--muted); }
