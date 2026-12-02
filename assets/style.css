@@ -485,9 +485,12 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 /* Notices: a strip under the sticky header (js/notices.js), and the tab they fold into. */
 .notice-strip { border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
 .notice-strip .wrap { display: grid; gap: 6px; padding-block: 7px; }
-.hnotice { display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 12px; border-left: 3px solid var(--steel); border-radius: 3px; background: rgba(255, 255, 255, 0.04); transform-origin: right center; overflow: hidden; }
-.hnotice.warn { border-left-color: var(--warn); background: var(--warn-bg); }
-.hnotice.sale { border-left-color: var(--accent); }
+.hnotice { --c: var(--steel); display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 12px; border-left: 3px solid var(--c); border-radius: 3px;
+  background: color-mix(in srgb, var(--c) 13%, var(--band)); transform-origin: right center; overflow: hidden; }
+/* The notice colour comes from its category (js/notices.js); only the site's own colours. */
+.hnotice.c-orange { --c: var(--accent); } .hnotice.c-yellow { --c: var(--warn); } .hnotice.c-red { --c: var(--bad); }
+.hnotice.c-green { --c: var(--good); } .hnotice.c-teal { --c: var(--teal); } .hnotice.c-navy { --c: var(--navy-edge); }
+.hnotice.c-purple { --c: var(--loc); }
 .hnotice p { margin: 0; flex: 1; font-size: 14px; color: var(--band-ink); }
 .hnotice strong { margin-right: 4px; }
 .notice-until { color: var(--muted); font-size: 13px; }
