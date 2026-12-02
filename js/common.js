@@ -295,6 +295,7 @@
         locations: get(r, "locations").split(/[,;\n]+/).map(s => s.trim()).filter(Boolean),
         coords: get(r, "coords"),
         map: get(r, "map"),
+        page: get(r, "page"),
         sort: isNaN(sort) ? 1e9 + idx : sort
       });
     });

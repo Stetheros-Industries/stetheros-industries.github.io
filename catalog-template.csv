@@ -1,6 +1,6 @@
 id,type,category,name,price,unit,bulk_min,sale,sale_from,sale_until,brand,description,image,visible,sort,details,gallery,contact,listed,stock,coords,map,protected,locations
 last_updated,,,2026-10-25,,,,,,,,The date in the name column is shown on the website as the catalog's last update. Change it whenever you edit the catalog.,,,,,,,,,,,,
-NOTICE1,notice,sale,Example announcement.,,,,,,2026-12-31,,A notice row shows a banner at the top of the catalog. sale_from and sale_until set when it shows; visitors can dismiss it.,,yes,,,,,,,,,,
+NOTICE1,notice,sale,Example announcement.,,,,,,2026-12-31,,A notice row shows a banner under the header. sale_from and sale_until set when it shows, and page sets where (goods, contractors, or both); visitors can fold it away.,,yes,,,,,,,,,,
 G001,good,Metals,Iron ingots,48,stack of 64,10,,,,,Example item. Smelted at company works in Prunia from ore mined on site.,,yes,10,,,,,in stock,,,,
 G002,good,Metals,Copper sheets,40,stack of 64,10,,,,,"Example item. Pressed copper for roofing, pipework, and machinery. Its stock column says ""low"".",,yes,20,,,,,low,,,,
 G003,good,"Metals, Components",Brass ingots,96,stack of 64,5,,,,,"Example item with two categories: the category cell is ""Metals, Components"", so it appears under both filters.",,yes,30,,,,,,,,,
