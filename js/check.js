@@ -9,7 +9,7 @@
   const sum = document.getElementById("check-sum");
 
   const CATALOG_COLS = ["id", "type", "category", "name", "price", "unit", "bulk_min", "sale", "sale_from", "sale_until", "brand",
-    "description", "image", "visible", "sort", "details", "gallery", "contact", "listed", "stock", "coords", "map", "protected", "locations"];
+    "description", "image", "visible", "sort", "details", "gallery", "contact", "listed", "stock", "coords", "map", "protected", "locations", "page"];
   const CONTRACT_COLS = ["id", "category", "name", "pay", "price", "unit", "description", "details", "location", "locations", "time_allowed",
     "payment", "paid_by", "deadline", "status", "contact", "listed", "image", "visible", "sort",
     "where", "job", "kind", "time", "time allowed", "open until", "paid by"];
@@ -120,6 +120,9 @@
         if (!storeNames.has(loc.toLowerCase()) && !storeNations.has(loc.toLowerCase()))
           found.push(finding("warn", row, it, `locations names "${loc}", which is not the name of a store or the nation of a store. The item is not marked as sold there.`));
       });
+      const page = get("page");
+      if (/^(notice|announce|banner)/i.test(type) && page && !/(all|both|every|good|catalog|shop|store|item|product|contract|job|work)/i.test(page))
+        found.push(finding("warn", row, it, `page "${page}" is not one the site knows, so this notice shows nowhere. Use goods, contractors, or both.`));
       const map = get("map");
       if (map && !/^https?:\/\//i.test(map)) found.push(finding("warn", row, it, `map "${map}" is not a web link (it should start with https://), so the map button does not work.`));
       if (get("image")) pics.push({ file: get("image"), row, it, col: "image" });

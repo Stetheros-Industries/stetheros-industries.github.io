@@ -354,51 +354,7 @@
     copyText(b.dataset.coords, () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1600); });
   });
 
-  // ---------- announcement banner ----------
-  // A row of type "notice": name = the headline, description = the text, and the optional
-  // sale_from and sale_until dates set when it shows. category may be "warning" or "sale"
-  // to change its color. Visitors can hide a notice and bring it back; a changed notice shows again.
-  // The key changes whenever the wording changes, so an edited notice shows again.
-  function noticeId(n) {
-    let h = 0;
-    for (const ch of n.name + "|" + n.description) h = (h * 31 + ch.charCodeAt(0)) | 0;
-    return "si-notice-" + (n.id || n.name) + "-" + (h >>> 0).toString(36);
-  }
-  // A dismissed notice is not deleted: it folds into one small line, "1 hidden notice · Show",
-  // which brings every hidden notice back. A notice whose dates have passed disappears
-  // whether or not it was dismissed.
-  const isHidden = n => { try { return !!localStorage.getItem(noticeId(n)); } catch (e) { return false; } };
-  function renderNotices() {
-    const host = $("#site-notices");
-    if (!host) return;
-    const now = new Date();
-    const active = items.filter(n => n.type === "notice"
-      && n.saleFrom !== undefined && n.saleUntil !== undefined
-      && !(n.saleFrom && now < n.saleFrom) && !(n.saleUntil && now > n.saleUntil));
-    const shown = active.filter(n => !isHidden(n)), hidden = active.filter(isHidden);
-    host.hidden = !active.length;
-    host.innerHTML = shown.map(n => {
-      const tone = /warn|alert|urgent/i.test(n.category) ? " warn" : /sale|promo/i.test(n.category) ? " sale" : "";
-      return `<div class="site-notice${tone}" data-nid="${esc(noticeId(n))}" role="status">
-        <p><strong>${esc(n.name)}</strong>${n.description ? ` ${esc(n.description)}` : ""}${n.saleUntil ? ` <span class="notice-until">Until ${esc(fmtDate(n.saleUntil))}.</span>` : ""}</p>
-        <button type="button" class="notice-x" aria-label="Hide this notice">&times;</button></div>`;
-    }).join("") + (hidden.length
-      ? `<p class="notices-hidden">${hidden.length} hidden notice${hidden.length === 1 ? "" : "s"} · <button type="button" class="linkish" data-show-notices>Show ${hidden.length === 1 ? "it" : "them"}</button></p>`
-      : "");
-    host.querySelectorAll(".notice-x").forEach(b => b.addEventListener("click", () => {
-      try { localStorage.setItem(b.closest(".site-notice").dataset.nid, "1"); } catch (e) { /* ignore */ }
-      renderNotices();
-      const again = host.querySelector("[data-show-notices]");
-      if (again) again.focus();
-    }));
-    const showBtn = host.querySelector("[data-show-notices]");
-    if (showBtn) showBtn.addEventListener("click", () => {
-      hidden.forEach(n => { try { localStorage.removeItem(noticeId(n)); } catch (e) { /* ignore */ } });
-      renderNotices();
-      const first = host.querySelector(".notice-x");
-      if (first) first.focus();
-    });
-  }
+  // Announcements are drawn by js/notices.js, in a strip under the sticky header.
 
   // ---------- order list ----------
   // Visitors collect goods and services in a list kept in their own browser, then copy it
@@ -801,7 +757,8 @@
       s.hidden = false;
       s.textContent = "These are example items. Connect the Catalog tab of the company sheet in js/config.js to show the real catalog.";
     }
-    renderNotices(); renderTools(); renderToggles();
+    if (SI.showNotices) SI.showNotices(items, "goods");
+    renderTools(); renderToggles();
     renderChips(); renderGoods(); renderServices(); renderStoreFilter(); renderStores();
     loadOrder(); renderOrderFab();
     // Sections such as a division's are built after the page loads, so the browser

@@ -133,6 +133,8 @@
     if (r.example) { status.hidden = false; status.textContent = "Showing example jobs: the company sheet is not connected yet."; }
     renderChips(); render(); focusHash();
     window.addEventListener("hashchange", focusHash);
+    // Notices whose page column says contractors live on the Catalog tab.
+    if (SI.showNotices) SI.loadCatalog().then(c => SI.showNotices(c.items, "contractors")).catch(() => {});
   }).catch(() => {
     list.innerHTML = `<p class="muted">The jobs could not be loaded. Please try again later.</p>`;
   });
