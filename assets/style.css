@@ -169,7 +169,7 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 .hero h1 { font: 700 clamp(30px, 3.6vw, 42px)/1.05 var(--display); letter-spacing: 0.01em; margin: 0 0 10px; text-wrap: balance; max-width: 22ch; }
 .hero p { margin: 0; max-width: 64ch; color: var(--band-ink); opacity: 0.86; font-size: 16px; }
 .btn.ghost-light { background: transparent; color: var(--band-ink); border-color: rgba(255,255,255,0.4); }
-.hero-mark { width: clamp(110px, 12vw, 150px); height: auto; }
+.hero-mark { width: clamp(140px, 17vw, 210px); height: auto; }
 
 /* ---------- Home: section bar (Goods, Services, Stores) ---------- */
 .jumpbar { background: var(--paper); border-bottom: 1px solid var(--line); }
@@ -232,6 +232,15 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 .price .unit { font-size: 13px; color: var(--muted); }
 .price .disc { flex-basis: 100%; font: 600 18px var(--mono); color: var(--accent); }
 .price .disc small { font: 500 12.5px var(--body); color: var(--muted); }
+/* Cards: the price sits under the name; the description is held to two lines; stock and
+   location labels go to the foot of the card so they line up across a row. */
+.item .price { margin-top: 2px; padding-top: 0; }
+.item .price .list { font-size: 20px; }
+.item .price .list.struck { font-size: 14px; }
+.item .desc, .svc .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item .desc { margin-top: 4px; }
+.item .tag-row { margin-top: auto; padding-top: 8px; }.item .price .bulk, .svc .price .bulk { flex-basis: 100%; background: none; padding: 0; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.item .price .bulk b, .svc .price .bulk b { color: var(--ink); }
 .empty-msg, .loading { color: var(--muted); }
 
 /* ---------- Home: services ---------- */
@@ -342,9 +351,6 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 
 
 /* ---------- Item details pop-up ---------- */
-.more-btn { align-self: flex-start; margin-top: 8px; font: 600 13px var(--body); padding: 5px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.more-btn:hover { border-color: var(--accent); color: var(--accent); }
-.svc-main .more-btn { margin-top: 6px; }
 body:has(.item-dialog[open]) { overflow: hidden; }
 .item-dialog { width: min(760px, calc(100% - 24px)); max-height: min(88vh, 900px); padding: 0; border: 1px solid var(--line); border-radius: 10px;
   background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); overflow-y: auto; overscroll-behavior: contain; }
@@ -395,14 +401,13 @@ body:has(.item-dialog[open]) { overflow: hidden; }
   .item-body { padding: 8px 10px 10px; gap: 2px; }
   .item .cat { font-size: 11px; }
   .item h3 { font-size: 18px; }
-  .item .desc { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .item .price { padding-top: 4px; gap: 0 6px; }
-  .item .price .list { font-size: 16px; }
-  .item .price .disc { font-size: 16px; }
-  .item .price .bulk { font-size: 12px; padding: 3px 6px; margin-top: 4px; }
-  .item .price .bulk small { display: none; }
+  .item .desc { font-size: 13px; margin-top: 2px; }
+  .item .price { gap: 0 6px; }
+  .item .price .list { font-size: 17px; }
+  .item .price .disc { font-size: 17px; }
+  .item .price .bulk { font-size: 12.5px; }
   .item .price .bulk .per { display: none; }
-  .item .more-btn { margin-top: 6px; padding: 3px 10px; font-size: 12.5px; }
+  .item .tag-row { padding-top: 6px; }
   .item .brand-badge { font-size: 10px; padding: 1px 7px 1px 6px; }
 }
 
@@ -415,8 +420,20 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 
 /* Item names and pictures open the item's window */
 .title-btn { all: unset; cursor: pointer; font: inherit; color: inherit; text-align: left; }
-.title-btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .title-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+/* On cards the name's button stretches over the whole card, so a click anywhere opens the
+   item; links inside the card (a division badge) stay on top and keep working. */
+.item, .svc { position: relative; }
+.item .title-btn::after, .svc .title-btn::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.item .brand-badge, .svc .brand-badge { position: relative; z-index: 2; }
+.item:has(.title-btn:focus-visible), .svc:has(.title-btn:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.item .title-btn:focus-visible, .svc .title-btn:focus-visible { outline: none; }
+@media (hover: hover) {
+  .title-btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .item:hover, .svc:hover { border-color: var(--muted); }
+  .item.on-sale:hover { border-color: var(--accent); }
+  .item:hover .title-btn, .svc:hover .title-btn { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+}
 .thumb-open { cursor: pointer; }
 .item .thumb-open { display: contents; }
 @media (max-width: 600px) { .item > .thumb-open { display: block; } .item > .thumb-open > .thumb { height: 100%; } }

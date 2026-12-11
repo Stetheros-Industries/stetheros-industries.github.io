@@ -148,7 +148,9 @@
     const joined = names.length < 3 ? names.join(" and ") : names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
     return `<div class="dlg-locations"><p><strong>Limited availability.</strong> Sold only at ${joined}. Other shops do not stock it (<a href="#stores" data-close>store locations</a>).</p></div>`;
   }
-  function priceHTML(it) {
+  // card: the short form for a card, whose bulk line is one plain line; the item window gets
+  // the full wording, with the bulk discount and what it combines with.
+  function priceHTML(it, card) {
     if (it.price === null) {
       const label = it.id.toUpperCase() === "DELIVERY" ? "Quoted by a board member" : it.type === "service" ? "Quoted" : "Price on request";
       return `<div class="price"><span class="list">${label}</span>${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ""}</div>`;
@@ -162,8 +164,9 @@
     const disc = parts.length ? `<span class="disc">${fmt(now, "cr")} <small>with ${parts.join(" and ")}</small></span>` : "";
     const ends = s > 0 && it.saleUntil ? `<span class="sale-ends">Sale ends ${esc(fmtDate(it.saleUntil))}</span>` : "";
     const b = C.bulk_discount;
-    const bulk = it.type === "good" && it.bulk && b > 0
-      ? `<span class="bulk">Order ${esc(fmt(it.bulk))} or more: <b>${fmt(now * (1 - b), "cr")}</b> <span class="per">${esc(perUnit(it))}</span> <small>(${fmt(b, "pct")} bulk discount${parts.length ? `, combined with ${parts.join(" and ")}` : ""})</small></span>` : "";
+    const bulk = !(it.type === "good" && it.bulk && b > 0) ? ""
+      : card ? `<span class="bulk">${esc(fmt(it.bulk))} or more: <b>${fmt(now * (1 - b), "cr")}</b> <span class="per">${esc(perUnit(it))}</span></span>`
+      : `<span class="bulk">Order ${esc(fmt(it.bulk))} or more: <b>${fmt(now * (1 - b), "cr")}</b> <span class="per">${esc(perUnit(it))}</span> <small>(${fmt(b, "pct")} bulk discount${parts.length ? `, combined with ${parts.join(" and ")}` : ""})</small></span>`;
     return `<div class="price"><span class="list${parts.length ? " struck" : ""}">${fmt(it.price, "cr")}</span>${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ""}${disc}${ends}${bulk}</div>`;
   }
   function thumbHTML(it, cls) {
@@ -237,21 +240,23 @@
       : `<p class="empty-msg">No goods match${q ? ` "${esc(query)}"` : ""}.</p>`;
     renderBrands();
   }
+  // Cards lead with the name and the price; an item without a picture shows the logo as a
+  // placeholder. The whole card opens the item window: the title button stretches over it
+  // (assets/style.css), so a card is one stop for the keyboard.
   function goodHTML(it, withBadge) {
     return `<article class="item${saleNow(it) > 0 ? " on-sale" : ""}${it.stock === "out" ? " is-out" : ""}"><div class="thumb-open" data-item="${esc(itemKey(it))}" aria-hidden="true">${thumbHTML(it)}</div><div class="item-body">
         <p class="cat">${catLine(it)}${tags(it)}</p>
         ${withBadge ? badge(it) : ""}
         <h3>${titleBtn(it)}</h3>
+        ${priceHTML(it, true)}
         ${it.description ? `<p class="desc">${esc(it.description)}</p>` : ""}
         ${tagRow(it)}
-        ${priceHTML(it)}
-        ${moreBtn(it)}
       </div></article>`;
   }
   function svcHTML(it, withBadge) {
     return `<article class="svc${it.stock === "out" ? " is-out" : ""}"><div class="thumb-open svc-thumb" data-item="${esc(itemKey(it))}" aria-hidden="true">${thumbHTML(it)}</div>
-        <div class="svc-main"><p class="cat">${catLine(it)}${tags(it)}</p>${withBadge ? badge(it) : ""}<h3>${titleBtn(it)}</h3>${it.description ? `<p class="desc">${esc(it.description)}</p>` : ""}${tagRow(it)}${moreBtn(it)}</div>
-        ${priceHTML(it)}
+        <div class="svc-main"><p class="cat">${catLine(it)}${tags(it)}</p>${withBadge ? badge(it) : ""}<h3>${titleBtn(it)}</h3>${it.description ? `<p class="desc">${esc(it.description)}</p>` : ""}${tagRow(it)}</div>
+        ${priceHTML(it, true)}
       </article>`;
   }
   function renderBrands() {
@@ -593,15 +598,10 @@
   })();
 
   // ---------- item details (a pop-up window, one at a time) ----------
-  // An item gets a "More info" button when its row has text in "details" or files in "gallery".
-  function hasMore(it) { return !!(it.details || it.gallery.length); }
   function itemKey(it) { return String(it.id || it.name).replace(/[^A-Za-z0-9_-]+/g, "-"); }
-  // Every good and service opens its window (with a shareable link) from its name or picture.
+  // Every good and service opens its window (with a shareable link) from anywhere on its card.
   function titleBtn(it) {
-    return `<button type="button" class="title-btn" data-item="${esc(itemKey(it))}" title="Open ${esc(it.name)}">${esc(it.name)}</button>`;
-  }
-  function moreBtn(it) {
-    return hasMore(it) ? `<button type="button" class="more-btn" data-item="${esc(itemKey(it))}">More info</button>` : "";
+    return `<button type="button" class="title-btn" data-item="${esc(itemKey(it))}">${esc(it.name)}</button>`;
   }
   // Plain text from the sheet: blank lines separate paragraphs, lines starting "- " are bullets.
   function detailsHTML(s) {
@@ -742,7 +742,7 @@
     if (location.hash.startsWith("#item-")) openItem(decodeURIComponent(location.hash.slice(6)));
   });
   document.addEventListener("click", e => {
-    const btn = e.target.closest(".more-btn, .title-btn, .thumb-open");
+    const btn = e.target.closest(".title-btn, .thumb-open");
     if (btn) openItem(btn.dataset.item);
   });
 
