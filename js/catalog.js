@@ -45,16 +45,17 @@
   // ---------- discount ----------
   function presets() {
     const d = C.citizen_discount;
+    // label: the full name, used in the order message; short: the button above the goods.
     return [
-      { id: "none", label: "No discount", value: 0 },
-      { id: "home", label: `Prunian citizen or government (${fmt(d, "pct")})`, value: d },
-      { id: "plan", label: `Stetheros Compact nation (${fmt(d, "pct")})`, value: d },
-      { id: "custom", label: "Other discount", value: null }
+      { id: "none", label: "No discount", short: "No discount", value: 0 },
+      { id: "home", label: `Prunian citizen or government (${fmt(d, "pct")})`, short: `Prunian (${fmt(d, "pct")})`, value: d },
+      { id: "plan", label: `Stetheros Compact nation (${fmt(d, "pct")})`, short: `Compact nation (${fmt(d, "pct")})`, value: d },
+      { id: "custom", label: "Other discount", short: "Other", value: null }
     ];
   }
   function renderDiscount() {
     const seg = $("#disc-seg");
-    seg.innerHTML = presets().map(p => `<button type="button" data-d="${p.id}" aria-pressed="${p.id === discChoice}">${esc(p.label)}</button>`).join("");
+    seg.innerHTML = presets().map(p => `<button type="button" data-d="${p.id}" aria-pressed="${p.id === discChoice}"${p.short !== p.label ? ` title="${esc(p.label)}"` : ""}>${esc(p.short)}</button>`).join("");
     seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { discChoice = b.dataset.d; applyDiscount(); }));
     $("#disc-custom").addEventListener("input", applyDiscount);
     applyDiscount();
@@ -65,6 +66,7 @@
     $("#disc-seg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === p.id)));
     const custom = $(".disc-custom");
     custom.hidden = p.id !== "custom";
+    $("#disc-note").hidden = p.id === "none"; // who qualifies, shown once a discount is picked
     if (p.id === "custom") {
       const inp = $("#disc-custom");
       const n = parseNumber(inp.value);
@@ -773,4 +775,29 @@
     $("#services-list").innerHTML = "";
     $("#stores-list").innerHTML = "";
   });
+
+  // ---------- section bar (Goods, Services, Stores) ----------
+  // On wider screens it is pinned under the header (assets/style.css); its height goes into
+  // --jump-h so in-page links land below it. The link of the section in view is marked.
+  (function sectionBar() {
+    const bar = $(".jumpbar");
+    if (!bar) return;
+    const root = document.documentElement;
+    const size = () => root.style.setProperty("--jump-h", getComputedStyle(bar).position === "sticky" ? bar.offsetHeight + "px" : "0px");
+    size();
+    if (window.ResizeObserver) new ResizeObserver(size).observe(bar);
+    window.addEventListener("resize", size);
+    const links = [...bar.querySelectorAll('a[href^="#"]')];
+    const mark = () => {
+      const line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + 1;
+      let current = null;
+      for (const a of links) {
+        const sec = document.getElementById(a.hash.slice(1));
+        if (sec && sec.getBoundingClientRect().top <= line) current = a;
+      }
+      links.forEach(a => { if (a === current) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+    };
+    window.addEventListener("scroll", mark, { passive: true });
+    mark();
+  })();
 })();

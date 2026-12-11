@@ -40,23 +40,28 @@
     <div class="hero-text">
       <h1>Goods and services from Stetheros Industries</h1>
       <p>A member-run industrial company headquartered in Stetheros, Prunia. Our members produce raw materials, processed goods, and services, which the company sells through its shops to customers of every nation.</p>
-      <div class="hero-links"><a class="btn" href="#goods">Browse goods</a><a class="btn ghost-light" href="#services">Services</a><a class="btn ghost-light" href="#stores">Stores and orders</a></div>
     </div>
     <img class="hero-mark" src="assets/logo-full.png" alt="Stetheros Industries logo" width="280" height="280">
   </div>
 </section>
 
-<main class="wrap hub">
-  <p class="currency-note"><span><strong>All prices are in Credits (Cr).</strong> The Credit is the only currency the company uses for prices, payments, and banking (<a href="policy/index.html#s1-4">§1.4</a>). Prices here are a guide; the price in the shop is the one that applies (<a href="#catalog-terms">details</a>).</span></p>
+<!-- Section bar: pinned under the header on wider screens; js/catalog.js marks the section in view. -->
+<nav class="jumpbar" aria-label="On this page"><div class="wrap jump-links">
+  <a href="#goods">Goods</a><a href="#services">Services</a><a href="#stores">Stores and orders</a>
+</div></nav>
 
-  <section class="discount" aria-labelledby="disc-h">
-    <h2 id="disc-h">See your price with a discount</h2>
-    <div class="disc-controls">
-      <div class="seg" role="group" aria-label="Discount" id="disc-seg"></div>
-      <label class="disc-custom" for="disc-custom" hidden><span>Discount</span><span class="inwrap"><input id="disc-custom" type="text" inputmode="decimal" value="10" autocomplete="off"><span class="suffix">%</span></span></label>
+<main class="wrap hub">
+  <section class="pricing" aria-labelledby="disc-h">
+    <div class="pricing-row">
+      <p class="pricing-cr"><span class="cr-badge" aria-hidden="true">Cr</span><span><strong>All prices are in Credits (Cr).</strong> They are a guide; the price in the shop is the one that applies (<a href="#catalog-terms">details</a>, <a href="policy/index.html#s1-4">§1.4</a>).</span></p>
+      <div class="disc-controls">
+        <h2 id="disc-h">Your price</h2>
+        <div class="seg" role="group" aria-labelledby="disc-h" id="disc-seg"></div>
+        <label class="disc-custom" for="disc-custom" hidden><span>Discount</span><span class="inwrap"><input id="disc-custom" type="text" inputmode="decimal" value="10" autocomplete="off"><span class="suffix">%</span></span></label>
+      </div>
     </div>
     <div class="compact-list" id="compact-list" hidden></div>
-    <p class="fine" id="disc-note">Citizens and governments of nations under the Home Charter or the Stetheros Compact receive a discount on company goods (<a href="policy/index.html#s11-4">§11.4</a>). This is an estimate: the shop applies the actual discount at the time of sale.</p>
+    <p class="fine" id="disc-note" hidden>Citizens and governments of nations under the Home Charter or the Stetheros Compact receive a discount on company goods (<a href="policy/index.html#s11-4">§11.4</a>). This is an estimate: the shop applies the actual discount at the time of sale.</p>
   </section>
 
   <p class="cat-status" id="cat-status" hidden></p>
