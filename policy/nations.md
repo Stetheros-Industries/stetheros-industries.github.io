@@ -30,7 +30,6 @@ This document is written for government officials. It sets out how Stetheros Ind
 
 10. **What is not fixed.** Which goods are strategic, and who counts as an enemy, are determined dynamically, according to the circumstances of each war. Terms marked *provisional* are in use but may change (§11.2, §11.3, §11.6, §12.1, §12.3, §12.6, §12.10).
 
-
 11. **Protected builds.** Builds the company sells may be copied only under a license. Penalties fall on the person who copies one, whatever that person's nation, and a nation commits to cooperate against its citizens who copy and to act against officials who do (§8.5).
 
 **How to read this document**
