@@ -1,7 +1,4 @@
 // Formulas shown in each calculator's "How this is calculated" panel.
-// One entry per formula. Constants are written as symbols; the panel lists the
-// value each symbol currently has. `derived: true` marks a rule the document
-// states in words only.
 window.FORMULAS = {
   upfront: {
     title: "Up-front payment and payment at sale",

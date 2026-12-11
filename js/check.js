@@ -1,7 +1,4 @@
-// Sheet check page (check/index.html): reads the Constants, Catalog, and Contracts tabs the
-// way the site does and lists every cell the site cannot use, or will use differently from
-// what was probably meant. Nothing here changes the sheet. Row numbers are the sheet's own
-// (the header is row 1).
+// Sheet check page (check/index.html).
 (function () {
   "use strict";
   const { esc, parseCSV, parseNumber, parseBool, parseDate, parseSale } = SI;
@@ -15,12 +12,9 @@
     "where", "job", "kind", "time", "time allowed", "open until", "paid by"];
   const TYPE_RE = /^(good|goods|item|serv|store|shop|location|member|brand|division|nation|compact|notice|announce|banner|contract|job|bounty)/i;
   const BOOL_WORDS = ["y", "yes", "true", "1", "active", "x", "n", "no", "false", "0", "hidden", "hide", "inactive"];
-  // Each part of the stock cell (split at commas) must be a known word; see parseStock in common.js.
   const STOCK_WORD = /^(out|none|sold|0$|no$|unavail|not |n\/a|closed|paused|on hold|low|few|limited|in|yes|available|ok|plenty|high|open)|(order|request|custom|pre)/i;
   const STATUS_RE = /^(open|closed|filled|done|complete|cancel|taken|claimed|in progress|progress|assigned)/i;
 
-  // One finding: level is "error" (the site shows it wrongly or not at all), "warn" (probably
-  // not what was meant), or "info" (worth knowing, often deliberate).
   function finding(level, row, item, text) { return { level, row, item, text }; }
 
   async function sheet(url) {
@@ -29,7 +23,6 @@
     return res.text();
   }
 
-  // A picture is checked by asking for the file itself; GitHub Pages names are case-sensitive.
   const imgSeen = {};
   function imageExists(file) {
     if (/^https?:\/\//i.test(file)) return Promise.resolve(true);
@@ -48,7 +41,6 @@
 
   function checkDate(get, col, label, it, row, found) {
     const raw = get(col);
-    // parseDate rolls an impossible date such as 2026-13-45 into a real one; catch those too.
     let bad = raw && parseDate(raw) === undefined;
     const k = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/) || raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
     if (raw && k) {
@@ -191,7 +183,6 @@
     out.innerHTML = `<p class="loading">Reading the sheet…</p>`;
     const parts = [], totals = [0, 0];
     const add = (title, found, note) => { totals[0] += found.filter(f => f.level === "error").length; totals[1] += found.filter(f => f.level === "warn").length; parts.push(table(title, found, note)); };
-    // Constants: the same checks the calculator makes.
     SI.status.warnings.length = 0;
     await SI.loadConstants();
     add("Constants tab", SI.status.warnings.map(w => finding(/could not be loaded/.test(w) ? "error" : "warn", "", "Constant", w)),

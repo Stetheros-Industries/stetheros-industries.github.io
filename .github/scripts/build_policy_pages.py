@@ -1,13 +1,4 @@
-"""Build a small page for every section and clause of the policy, at policy/<number>/.
-
-A link such as https://stetheros-industries.github.io/policy/8.5/ shows a preview of that
-clause (its number, title, and opening words) when pasted into Discord or a similar app,
-and opens the policy page at the clause. Discord never sees the part of a link after "#",
-so policy/index.html#s8-5 alone would always show the same preview.
-
-Reads policy/policy.md. Pages for clauses that no longer exist are deleted. A query on the
-link, such as ?doc=members, is passed on to the policy page, so the link opens that version.
-"""
+"""Build a small page for every section and clause of the policy, at policy/<number>/."""
 import html, json, os, re, shutil, sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -53,7 +44,6 @@ def entries(md):
         h = re.match(r"^##\s+§(\d+)\s+(.*)$", b)
         if h:
             section = (h.group(1), plain(h.group(2)))
-            # A section's preview is its "What this section does" note.
             nxt = bl[i + 1] if i + 1 < len(bl) else ""
             desc = plain(re.sub(r"^>\s*", "", nxt, flags=re.M)).replace("What this section does. ", "")
             found.append((h.group(1), f"§{h.group(1)} {plain(h.group(2))}", desc, None))
@@ -62,7 +52,6 @@ def entries(md):
         if c:
             num, title, rest = c.group(1), plain(c.group(2)), c.group(3)
             text = plain(rest)
-            # A clause that is only a heading (its text is a list or table): use what follows.
             j = i + 1
             while len(text) < 120 and j < len(bl) and not re.match(r"^(##|\*\*§)", bl[j]):
                 if not bl[j].lstrip().startswith(("|", "```", "&#91;")):

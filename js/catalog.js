@@ -1,5 +1,4 @@
-// Catalog page: reads the Catalog tab of the company sheet and lists goods,
-// services, and stores, with sales from the sheet and an optional discount estimate.
+// Catalog page.
 (function () {
   "use strict";
   const { C, esc, fmt, fmtDate, parseNumber, saleNow, loadConstants, loadCatalog, imageSrc, imageVariant, imgAttrs, copyText } = SI;
@@ -9,11 +8,10 @@
   const NEW_CHIP = "New";
   const BRAND_BG = "#050810";
   const DISCORD = window.DISCORD_URL || "https://discord.gg/qZYwghHq5J";
+  const ORDERS_CHANNEL = window.ORDERS_CHANNEL || "#orders";
   let brands = {};
 
   // ---------- branded divisions (§3.8) ----------
-  // A row of type "brand": id = the key used in the brand column, name, image = logo,
-  // description = a short line, category = up to three colors: accent, highlight, background.
   function hexes(s) { return (String(s || "").match(/#[0-9a-f]{3}(?:[0-9a-f]{3})?\b/gi) || []); }
   function buildBrands() {
     brands = {};
@@ -32,7 +30,6 @@
     return b ? `<a class="brand-badge" href="#${slug(b.key)}" style="${brandVars(b)}"><span class="chev" aria-hidden="true"></span>${esc(b.name)}</a>` : "";
   }
 
-  // A good or service may list several categories, separated by commas: "Metals, Components".
   function catsOf(it) {
     const list = String(it.category || "").split(/[,;]/).map(s => s.trim()).filter(Boolean);
     return list.length ? list : [it.type === "service" ? "Service" : "Other"];
@@ -45,7 +42,6 @@
   // ---------- discount ----------
   function presets() {
     const d = C.citizen_discount;
-    // label: the full name, used in the order message; short: the button above the goods.
     return [
       { id: "none", label: "No discount", short: "No discount", value: 0 },
       { id: "home", label: `Prunian citizen or government (${fmt(d, "pct")})`, short: `Prunian (${fmt(d, "pct")})`, value: d },
@@ -66,7 +62,7 @@
     $("#disc-seg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === p.id)));
     const custom = $(".disc-custom");
     custom.hidden = p.id !== "custom";
-    $("#disc-note").hidden = p.id === "none"; // who qualifies, shown once a discount is picked
+    $("#disc-note").hidden = p.id === "none";
     if (p.id === "custom") {
       const inp = $("#disc-custom");
       const n = parseNumber(inp.value);
@@ -79,8 +75,6 @@
     const od = $("#order-dialog");
     if (od && od.open) renderOrder();
   }
-  // The Stetheros Compact nations (rows of type "nation" on the Catalog tab), shown
-  // under the discount picker when the Compact discount is chosen and at least one exists.
   function renderCompactList() {
     const box = $("#compact-list");
     if (!box) return;
@@ -98,9 +92,6 @@
   function tags(it) {
     return (SI.isNew(it) ? ' <span class="new-tag">New</span>' : "") + (saleNow(it) > 0 ? ' <span class="sale-tag">Sale</span>' : "") + (it.example ? ' <span class="ex">Example</span>' : "");
   }
-  // Stock from the "stock" column. Cards show only what a buyer needs to know before
-  // opening the item; the item window also shows "In stock" or "Available". A made-to-order
-  // item has its own label, and its availability is worded for work rather than stock.
   const STOCK = { in: "In stock", low: "Low stock", out: "Out of stock" };
   const STOCK_MTO = { in: "Available", low: "Limited availability", out: "Unavailable" };
   function stockLabel(it) { return (it.mto ? STOCK_MTO : STOCK)[it.stock] || ""; }
@@ -110,9 +101,6 @@
     return mto + `<span class="stock stock-${it.stock}">${stockLabel(it)}</span>`;
   }
   // ---------- items sold only at some stores ----------
-  // The "locations" column lists store names (the name of a store row) or nations (a store
-  // row's category), separated by commas. A nation means every store in it. Empty means
-  // the item is sold everywhere.
   const lc = s => String(s).trim().toLowerCase();
   function storesFor(it) {
     if (!it.locations || !it.locations.length) return null;
@@ -148,8 +136,6 @@
     const joined = names.length < 3 ? names.join(" and ") : names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
     return `<div class="dlg-locations"><p><strong>Limited availability.</strong> Sold only at ${joined}. Other shops do not stock it (<a href="#stores" data-close>store locations</a>).</p></div>`;
   }
-  // card: the short form for a card, whose bulk line is one plain line; the item window gets
-  // the full wording, with the bulk discount and what it combines with.
   function priceHTML(it, card) {
     if (it.price === null) {
       const label = it.id.toUpperCase() === "DELIVERY" ? "Quoted by a board member" : it.type === "service" ? "Quoted" : "Price on request";
@@ -189,7 +175,6 @@
     return current;
   }
   let svcCategory = "All", svcQuery = "", goodsSort = "featured", svcSort = "featured", hideOut = false, atStore = "";
-  // Sorting. "Featured" is the order set in the sheet's sort column.
   function nowPrice(it) { return it.price === null ? null : it.price * (1 - saleNow(it)); }
   function sorted(list, how) {
     const by = {
@@ -201,7 +186,6 @@
     }[how] || (() => 0);
     return list.map((it, i) => [it, i]).sort((x, y) => by(x[0], y[0]) || x[1] - y[1]).map(x => x[0]);
   }
-  // "Sold at" filter: shown when some item is sold only at some stores and there are 2+ stores.
   function renderStorePick() {
     const storeList = items.filter(i => i.type === "store");
     const show = storeList.length > 1 && items.some(i => (i.type === "good" || i.type === "service") && storesFor(i));
@@ -214,8 +198,6 @@
   }
   function renderTools() {
     renderStorePick();
-    // "Hide unavailable" appears above a list only when something in it is out of stock or
-    // unavailable; ticking it in either list hides those items in both.
     [["#hide-out-wrap", "good"], ["#hide-out-svc-wrap", "service"]].forEach(([sel, type]) => {
       const w = $(sel);
       if (w) w.hidden = !items.some(i => i.type === type && i.stock === "out");
@@ -240,9 +222,6 @@
       : `<p class="empty-msg">No goods match${q ? ` "${esc(query)}"` : ""}.</p>`;
     renderBrands();
   }
-  // Cards lead with the name and the price; an item without a picture shows the logo as a
-  // placeholder. The whole card opens the item window: the title button stretches over it
-  // (assets/style.css), so a card is one stop for the keyboard.
   function goodHTML(it, withBadge) {
     return `<article class="item${saleNow(it) > 0 ? " on-sale" : ""}${it.stock === "out" ? " is-out" : ""}"><div class="thumb-open" data-item="${esc(itemKey(it))}" aria-hidden="true">${thumbHTML(it)}</div><div class="item-body">
         <p class="cat">${catLine(it)}${tags(it)}</p>
@@ -289,7 +268,6 @@
       : all.length ? `<p class="empty-msg">No services match${q ? ` "${esc(svcQuery)}"` : ""}.</p>`
       : `<p class="empty-msg">No services are listed at the moment.</p>`;
   }
-  // Stores can be filtered by nation; the drop-down appears when stores span two or more nations.
   let storeNation = "";
   function renderStoreFilter() {
     const sel = $("#store-nation");
@@ -300,8 +278,6 @@
     if (!nations.includes(storeNation)) storeNation = "";
     sel.innerHTML = `<option value="">All nations</option>` + nations.map(n => `<option value="${esc(n)}"${n === storeNation ? " selected" : ""}>${esc(n)}</option>`).join("");
   }
-  // The "coords" column holds the store's in-game coordinates, such as "1200 64 -340"
-  // (X Y Z) or "1200 -340" (X Z). The "map" column may hold a link to a web map.
   function coordNums(s) { return (String(s || "").match(/-?\d+(?:\.\d+)?/g) || []); }
   function coordsHTML(it) {
     const n = coordNums(it.coords);
@@ -340,8 +316,6 @@
     document.querySelectorAll(".store-pick select").forEach(o => { o.value = atStore; });
     renderGoods(); renderServices(); renderToggles();
   }));
-  // On phones the sort and filter controls fold behind one button, which counts the settings
-  // that differ from the default so a hidden filter is never forgotten.
   function renderToggles() {
     const n = { "tools-goods": (goodsSort !== "featured") + !!atStore + hideOut, "tools-svc": (svcSort !== "featured") + !!atStore + hideOut };
     document.querySelectorAll(".tools-toggle").forEach(b => {
@@ -361,11 +335,8 @@
     copyText(b.dataset.coords, () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1600); });
   });
 
-  // Announcements are drawn by js/notices.js, in a strip under the sticky header.
 
   // ---------- order list ----------
-  // Visitors collect goods and services in a list kept in their own browser, then copy it
-  // as a message for the Sales role on Discord. Nothing is sent anywhere by the site.
   let order = [];
   let orderMeta = { name: "", where: "", note: "" };
   function saveOrder() {
@@ -382,7 +353,6 @@
   function byKey(k) { return items.find(i => (i.type === "good" || i.type === "service") && itemKey(i) === k); }
   function qtyOf(k) { const l = order.find(x => x.k === k); return l ? l.q : 0; }
   function setQty(k, q) {
-    // Keep the item's place in the list when its quantity changes.
     const at = order.findIndex(l => l.k === k);
     order = order.filter(l => l.k !== k);
     if (q > 0) { if (at >= 0) order.splice(at, 0, { k, q }); else order.push({ k, q }); }
@@ -391,8 +361,6 @@
     const od = $("#order-dialog");
     if (od && od.open) renderOrder();
   }
-  // The estimated price per unit, with the sale, the visitor's discount (goods only), and,
-  // from the bulk quantity up, the bulk discount, each applied in turn (§3.2).
   function lineFor(it, q) {
     if (it.price === null) return { it, q, unit: null, total: null, full: null, bulk: false, discs: [], itemDiscs: [] };
     const d = it.type === "good" ? discount : 0;
@@ -404,7 +372,6 @@
     if (sale > 0) discs.push(`${fmt(sale, "pct")} sale`);
     if (d > 0) discs.push(`${fmt(d, "pct")} ${customerDiscName()} discount`);
     if (bulk) discs.push(`${fmt(C.bulk_discount, "pct")} bulk discount`);
-    // The copied order names the customer discount once at the top, so its lines leave it out.
     const itemDiscs = discs.filter(x => !x.endsWith(`${customerDiscName()} discount`));
     return { it, q, unit, total: unit * q, full: it.price * q, bulk, discs, itemDiscs };
   }
@@ -423,8 +390,6 @@
       ${bulk}${msg ? `<span class="dlg-order-msg" role="status">${esc(msg)}</span>` : ""}
     </div>`;
   }
-  // The count on the Order list button bumps when an item is added. The button sits behind
-  // the item window, so the bump waits until that window closes.
   let fabCount = null, fabBumpDue = false;
   function bumpFab() {
     const b = $("#order-fab [data-count]");
@@ -444,7 +409,6 @@
     fabCount = order.length;
   }
   if ($("#item-dialog")) $("#item-dialog").addEventListener("close", () => { if (fabBumpDue) { fabBumpDue = false; setTimeout(bumpFab, 120); } });
-  // The customer's discount, named for the order: "Prunian citizen or government", and so on.
   function customerDiscName() {
     return { home: "Prunian citizen or government", plan: "Stetheros Compact", custom: "other" }[discChoice] || "customer";
   }
@@ -462,7 +426,7 @@
     const warn = pick && !soldAt(it, pick);
     return `<small class="ol-where${warn ? " warn" : ""}">${warn ? `Not sold at ${esc(pick)}. ` : ""}Only at ${esc(list.map(x => x.name).join(", "))}.</small>`;
   }
-  let cleared = null; // the list just cleared, kept until the next change so it can be undone
+  let cleared = null;
   function renderOrder() {
     const od = $("#order-dialog");
     const focusWas = focusMark(od);
@@ -474,9 +438,10 @@
     const quoted = lines.length - priced.length;
     const where = [["", "Choose…"], ...stores().map(s => [`store:${s.name}`, `Pick up at ${s.name}${s.category ? `, ${s.category}` : ""}`]), ["delivery", "Delivery (rate quoted by a board member)"]];
     const disc = discountLabel();
+    const contact = lines.some(l => l.it.contact) ? ", or to the contact named on an item" : "";
     od.innerHTML = `<div class="dlg-head"><div><p class="cat">Kept in this browser only</p><h2 id="order-title">Your order list</h2></div>
         <button type="button" class="dlg-close" data-close aria-label="Close">&times;</button></div>
-      ${lines.length ? `<div class="tablewrap"><table class="order-table"><thead><tr><th>Item</th><th class="numc">Quantity</th><th class="numc">Estimate</th><th><span class="visually-hidden">Remove</span></th></tr></thead><tbody>
+      ${lines.length ? `<section class="ol-step" aria-labelledby="ol-s1"><h3 id="ol-s1"><span class="ol-num" aria-hidden="true">1</span>Check your items</h3><div class="tablewrap"><table class="order-table"><thead><tr><th>Item</th><th class="numc">Quantity</th><th class="numc">Estimate</th><th><span class="visually-hidden">Remove</span></th></tr></thead><tbody>
         ${lines.map(l => `<tr data-k="${esc(itemKey(l.it))}"><td><button type="button" class="title-btn" data-item="${esc(itemKey(l.it))}">${esc(l.it.name)}</button>${unitWord(l.it) ? `<small>${esc(unitWord(l.it))}</small>` : ""}${l.discs.length ? `<small class="ol-discs">${esc(l.discs.join(" · "))}</small>` : ""}${l.it.stock === "out" ? ` <span class="stock stock-out">${stockLabel(l.it)}</span>` : ""}${olWhere(l.it)}</td>
           <td class="numc"><span class="stepper"><button type="button" class="step" data-ostep="-1" aria-label="One fewer ${esc(l.it.name)}"${l.q <= 1 ? " disabled" : ""}>&minus;</button><input class="ol-qty" type="text" inputmode="decimal" value="${esc(String(l.q))}" aria-label="Quantity of ${esc(l.it.name)}"><button type="button" class="step" data-ostep="1" aria-label="One more ${esc(l.it.name)}">+</button></span></td>
           <td class="numc">${l.total === null ? (l.it.type === "service" ? "Quoted" : "On request") : fmt(l.total, "cr")}</td>
@@ -484,22 +449,27 @@
         </tbody><tfoot>${saved > 0.005 ? `<tr class="full"><th colspan="2">Without discounts</th><td class="numc"><s>${fmt(full, "cr")}</s></td><td></td></tr>` : ""}
           <tr><th colspan="2">Estimated total${quoted ? `, plus ${quoted} quoted item${quoted > 1 ? "s" : ""}` : ""}</th><td class="numc"><b>${fmt(sum, "cr")}</b></td><td></td></tr>
           ${saved > 0.005 ? `<tr class="full save"><th colspan="2">You save</th><td class="numc">${fmt(saved, "cr")}</td><td></td></tr>` : ""}</tfoot></table></div>
-        <p class="fine">${disc ? `Includes your discount: ${esc(disc)}. ` : "No customer discount is included; choose one at the top of the catalog if it applies to you. "}Sales and bulk prices are applied where they apply. This is an estimate: the Sales role confirms the final price.</p>
+        <p class="fine">${disc ? `Includes your discount: ${esc(disc)}. ` : "No customer discount is included; choose one at the top of the catalog if it applies to you. "}Sales and bulk prices are applied where they apply. This is an estimate: the Sales role confirms the final price.</p></section>
+        <section class="ol-step" aria-labelledby="ol-s2"><h3 id="ol-s2"><span class="ol-num" aria-hidden="true">2</span>Your details</h3>
         <div class="order-form">
           <label><span>Your in-game name</span><input id="ol-name" type="text" autocomplete="off" value="${esc(orderMeta.name)}"></label>
-          <label><span>Preferred pickup or delivery</span><select id="ol-where">${where.map(([v, t]) => `<option value="${esc(v)}"${v === orderMeta.where ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
-            <span class="where-note">Pickup may not be possible for large orders or certain items. The member who fulfills your order will tell you how it will be delivered.</span></label>
+          <label><span>Preferred pickup or delivery</span><select id="ol-where" aria-describedby="ol-where-err ol-where-note">${where.map(([v, t]) => `<option value="${esc(v)}"${v === orderMeta.where ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
+            <span class="field-err" id="ol-where-err"></span>
+            <span class="where-note" id="ol-where-note">Pickup may not be possible for large orders or certain items. The member who fulfills your order will tell you how it will be delivered.</span></label>
           <label class="wide"><span>Note (optional)</span><textarea id="ol-note" rows="2">${esc(orderMeta.note)}</textarea></label>
-        </div>
-        <ol class="order-steps"><li>Copy the order.</li><li>Join our Discord server and send it to someone with the <strong>@Sales</strong> role${lines.some(l => l.it.contact) ? ", or to the contact named on an item" : ""}.</li></ol>
-        <div class="dlg-actions"><button type="button" class="btn" data-copy-order>Copy order</button><a class="btn ghost" href="${esc(DISCORD)}" target="_blank" rel="noopener" data-discord>Open the Discord server</a><button type="button" class="linkish" data-clear>Clear the list</button></div>`
+        </div></section>
+        <section class="ol-step" aria-labelledby="ol-s3"><h3 id="ol-s3"><span class="ol-num" aria-hidden="true">3</span>Send it on Discord</h3>
+        <p class="ol-how">Copy the order, then in our Discord server either start a new post in the <strong>${esc(ORDERS_CHANNEL)}</strong> forum channel (the first line makes a good title) or, for privacy, send it in a direct message to someone with the <strong>@Sales</strong> role${contact}. Sales replies there, and you can change or cancel the order in the same conversation.</p>
+        <p class="ol-preview-label" id="ol-preview-h">The message you will send</p>
+        <pre class="ol-preview" id="ol-preview" aria-labelledby="ol-preview-h">${esc(orderText())}</pre>
+        <p class="ol-copied" id="ol-copied" role="status"></p></section>
+        <div class="ol-send"><p class="ol-sum">Estimated total <b>${fmt(sum, "cr")}</b>${quoted ? ` <small>plus ${quoted} quoted</small>` : ""}</p>
+          <div class="dlg-actions"><button type="button" class="btn" data-copy-order>Copy order</button><a class="btn ghost" href="${esc(DISCORD)}" target="_blank" rel="noopener" data-discord>Open the Discord server</a><button type="button" class="linkish" data-clear>Clear the list</button></div></div>`
       : `${cleared ? `<p class="ol-cleared" role="status">The list was cleared. <button type="button" class="linkish" data-undo>Undo</button></p>` : ""}
         <p>Your order list is empty. Open any good or service and choose <em>Add to order list</em>.</p>
         <p class="fine">The list is saved in this browser only. It is not sent to the company until you copy it and send it on Discord, and it does not follow you to another device.</p>`}`;
     restoreFocus(od, focusWas);
   }
-  // Re-drawing the list would drop the keyboard focus; put it back on the same control, or on a
-  // neighbour when its row is gone.
   function focusMark(od) {
     const a = document.activeElement;
     if (!a || !od.contains(a)) return null;
@@ -525,7 +495,8 @@
     const sum = lines.filter(l => l.total !== null).reduce((a, l) => a + l.total, 0);
     const full = lines.filter(l => l.total !== null).reduce((a, l) => a + l.full, 0);
     const quoted = lines.filter(l => l.total === null).length;
-    const out = ["**Order for Stetheros Industries**"];
+    const first = lines[0], more = lines.length - 1;
+    const out = [first ? `Order: ${fmt(first.q)} × ${first.it.name}${more ? ` and ${more} other item${more > 1 ? "s" : ""}` : ""}` : "Order"];
     if (orderMeta.name) out.push(`Name: ${orderMeta.name}`);
     if (orderMeta.where === "delivery") out.push("Delivery: please quote a delivery rate");
     else if (orderMeta.where.startsWith("store:")) out.push(`Preferred pickup: ${orderMeta.where.slice(6)}`);
@@ -560,7 +531,7 @@
       if (e.target.closest("[data-close]")) { od.close(); return; }
       const x = e.target.closest(".ol-x");
       if (x) { setQty(x.closest("tr").dataset.k, 0); return; }
-      if (e.target.closest(".title-btn")) { od.close(); return; } // the item window opens from the shared handler
+      if (e.target.closest(".title-btn")) { od.close(); return; }
       if (e.target.closest("[data-clear]")) { cleared = order; order = []; saveOrder(); renderOrderFab(); renderOrder(); return; }
       if (e.target.closest("[data-undo]")) { order = cleared || []; cleared = null; saveOrder(); renderOrderFab(); renderOrder(); const q = od.querySelector(".ol-qty"); if (q) q.focus(); return; }
       const st = e.target.closest("[data-ostep]");
@@ -572,9 +543,19 @@
       const c = e.target.closest("[data-copy-order]");
       if (c) {
         const missing = !orderMeta.where;
-        copyText(orderText(), () => { c.textContent = "Order copied"; setTimeout(() => { c.textContent = "Copy order"; }, 2000); });
+        copyText(orderText(), () => {
+          c.textContent = "Copy again";
+          c.classList.add("ghost");
+          od.querySelector("[data-discord]").classList.remove("ghost");
+          $("#ol-copied").textContent = `Copied${missing ? ", without a pickup or delivery choice" : ""}. Now paste it in Discord: a new post in ${ORDERS_CHANNEL}, or a direct message to someone with the @Sales role.`;
+        });
         track("order-copied", "Order copied");
-        if (missing) od.querySelector("#ol-where").classList.add("bad");
+        if (missing) {
+          const w = od.querySelector("#ol-where");
+          w.classList.add("bad");
+          w.setAttribute("aria-invalid", "true");
+          $("#ol-where-err").textContent = "Choose a pickup store or delivery so the Sales role knows where to send your order.";
+        }
       }
     });
     od.addEventListener("change", e => {
@@ -587,23 +568,28 @@
       if (e.target.id === "ol-name") orderMeta.name = e.target.value;
       else if (e.target.id === "ol-where") {
         orderMeta.where = e.target.value; saveOrder();
-        // Re-check which items the chosen store sells.
-        if (order.some(l => storesFor(byKey(l.k)))) { renderOrder(); const w = $("#ol-where"); if (w) w.focus(); }
-        return;
+        if (order.some(l => storesFor(byKey(l.k)))) { renderOrder(); const w = $("#ol-where"); if (w) w.focus(); return; }
+        if (orderMeta.where) { e.target.classList.remove("bad"); e.target.removeAttribute("aria-invalid"); $("#ol-where-err").textContent = ""; }
       }
       else if (e.target.id === "ol-note") orderMeta.note = e.target.value;
-      else return;
+      else if (e.target.id !== "ol-where") return;
       saveOrder();
+      const pv = $("#ol-preview");
+      if (pv) pv.textContent = orderText();
+      const cp = od.querySelector("[data-copy-order]");
+      if (cp && $("#ol-copied").textContent) {
+        $("#ol-copied").textContent = "";
+        cp.textContent = "Copy order"; cp.classList.remove("ghost");
+        od.querySelector("[data-discord]").classList.add("ghost");
+      }
     });
   })();
 
   // ---------- item details (a pop-up window, one at a time) ----------
   function itemKey(it) { return String(it.id || it.name).replace(/[^A-Za-z0-9_-]+/g, "-"); }
-  // Every good and service opens its window (with a shareable link) from anywhere on its card.
   function titleBtn(it) {
     return `<button type="button" class="title-btn" data-item="${esc(itemKey(it))}">${esc(it.name)}</button>`;
   }
-  // Plain text from the sheet: blank lines separate paragraphs, lines starting "- " are bullets.
   function detailsHTML(s) {
     const out = []; let para = [], list = [];
     const flushP = () => { if (para.length) out.push(`<p>${para.map(esc).join("<br>")}</p>`); para = []; };
@@ -617,8 +603,6 @@
     flushP(); flushL();
     return out.join("");
   }
-  // Builds the company sells are protected designs (§8.5). The "protected" column says
-  // yes or no; when it is empty, an item in a "Structures" category counts as a build.
   function isProtected(it) {
     const v = String(it.protect || "").trim();
     if (v) return SI.parseBool(v);
@@ -659,9 +643,6 @@
       ${contactHTML(it)}`;
   }
   const track = (path, title) => window.siTrack && window.siTrack(path, title);
-  // A dialog closes when the visitor clicks the dimmed area around it: the press and the
-  // release must both land outside the window. A click on empty space inside the window,
-  // or a drag (such as selecting text in a box) that ends outside it, does not close it.
   function outsideBox(d, e) {
     const r = d.getBoundingClientRect();
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -705,8 +686,6 @@
       }
       const copy = e.target.closest("[data-copy]");
       if (copy) {
-        // Each item has its own page at /item/<key>/, which shows a preview with the item's
-        // name, price, and picture when the link is pasted into Discord, then opens this window.
         const url = new URL(ROOT + "item/" + encodeURIComponent(dlg.dataset.item) + "/", location.href).href;
         copyText(url, () => { copy.textContent = "Link copied"; setTimeout(() => { copy.textContent = "Copy link to this item"; }, 2000); });
       }
@@ -763,8 +742,6 @@
     renderTools(); renderToggles();
     renderChips(); renderGoods(); renderServices(); renderStoreFilter(); renderStores();
     loadOrder(); renderOrderFab();
-    // Sections such as a division's are built after the page loads, so the browser
-    // cannot jump to a link like index.html#brand-ihi by itself. Do it now.
     if (location.hash.startsWith("#item-")) openItem(decodeURIComponent(location.hash.slice(6)));
     else if (location.hash.length > 1) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -777,8 +754,6 @@
   });
 
   // ---------- section bar (Goods, Services, Stores) ----------
-  // On wider screens it is pinned under the header (assets/style.css); its height goes into
-  // --jump-h so in-page links land below it. The link of the section in view is marked.
   (function sectionBar() {
     const bar = $(".jumpbar");
     if (!bar) return;

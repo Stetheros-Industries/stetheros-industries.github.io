@@ -1,18 +1,4 @@
-"""Make small, fast copies of every catalog picture in images/.
-
-For each picture, writes:
-  images/opt/<name>.webp    up to 1600 px wide, for the item window and division logos
-  images/thumb/<name>.webp  up to 640 px wide, for catalog cards and store rows
-  images/og/<name>.jpg      up to 1200 x 1200, uncropped, for link previews in Discord and similar apps
-
-<name> is the file name in lower case with anything other than letters and digits
-turned into dashes, so "Large Wind Turbine 4_3.png" becomes "large-wind-turbine-4-3".
-The website asks for these copies first and falls back to the original file.
-
-A picture is processed only when it is new or its contents changed (images/opt/sources.json
-records a fingerprint of each). Copies of pictures that were deleted are removed.
-The originals are never changed.
-"""
+"""Make small, fast copies of every catalog picture in images/."""
 import hashlib, json, os, re, sys
 from PIL import Image, ImageOps
 
@@ -77,7 +63,6 @@ def main():
                 if alpha:  # link previews have no transparency: put the picture on the site's dark background
                     flat = Image.new("RGB", im.size, (15, 21, 27))
                     flat.paste(im, mask=im.split()[-1])
-                # Keep the picture's own shape so previews show all of it, not a wide crop.
                 og = flat.convert("RGB")
                 og.thumbnail((1200, 1200), Image.LANCZOS)
                 og.save(outs["og"], "JPEG", quality=84, optimize=True, progressive=True)

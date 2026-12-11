@@ -1,22 +1,10 @@
-// Announcements: rows of type "notice" on the Catalog tab, shown in a strip under the sticky
-// header so they stay in view while scrolling. On phones (600px and narrower) the strip sits just
-// below the header instead, so it scrolls away with the page rather than cover the screen.
-//   name         the headline (bold)            description  the text
-//   sale_from, sale_until   the first and last day it shows (both empty: always)
-//   category     the colour: blue (also used when empty), orange, yellow, red, green, teal,
-//                navy, or purple; the site's own colours only. "sale" means orange and
-//                "warning" yellow, as before.
-//   page         where it shows: goods (the catalog; also used when empty), contractors, or both
-// Closing a notice folds it into a small tab at the side of the header; the tab shows how many
-// notices are folded and opens them all again. Folded notices are remembered in the visitor's
-// browser, by wording, so a reworded notice opens again for everyone.
+// Announcements.
 (function () {
   "use strict";
   const { esc, fmtDate } = SI;
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
-  // The colours a notice may use, all taken from the rest of the site (see assets/style.css).
   const COLOURS = {
     blue: /^(blue|steel|light blue|info)/, orange: /^(orange|sale|promo|accent)/, yellow: /^(yellow|amber|gold|warn|alert|caution)/,
     red: /^(red|urgent|danger|important)/, green: /^(green|good|success)/, teal: /^(teal|cyan|aqua|new)/,
@@ -36,7 +24,6 @@
     if (/(contract|job|work)/.test(v)) out.push("contractors");
     return out;
   }
-  // The key changes whenever the wording changes, so an edited notice opens again.
   function noticeId(n) {
     let h = 0;
     for (const ch of n.name + "|" + n.description) h = (h * 31 + ch.charCodeAt(0)) | 0;
@@ -59,7 +46,6 @@
       strip = document.querySelector(".notice-strip");
       if (!strip) {
         strip = document.createElement("div"); strip.className = "notice-strip"; strip.setAttribute("aria-label", "Notices"); strip.setAttribute("role", "region");
-        // Inside the pinned header on wider screens; just after it on phones.
         const phone = window.matchMedia("(max-width: 600px)");
         const place = () => { if (phone.matches) band.after(strip); else band.appendChild(strip); };
         place();
@@ -77,7 +63,6 @@
       });
     }
 
-    // grow: ids of notices that should unfold from the side as they appear.
     function draw(grow) {
       const open = active.filter(n => !folded(n)), shut = active.length - open.length;
       strip.hidden = !open.length;
@@ -97,7 +82,6 @@
       });
     }
 
-    // Closing: the notice wipes away toward the tab at the side, then the strip closes up.
     function fold(el) {
       const n = active.find(x => noticeId(x) === el.dataset.nid);
       setFolded(n, true);

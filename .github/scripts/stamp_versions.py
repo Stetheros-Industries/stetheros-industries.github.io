@@ -1,14 +1,4 @@
-"""Stamp every link to the site's own stylesheet and scripts with a short hash of that file.
-
-Browsers and GitHub Pages keep copies of assets/style.css and js/*.js for a while. A link
-such as js/catalog.js?v=3f9a1c2e changes whenever the file changes, so visitors always get
-the current file, and files that did not change stay cached. Run from the site folder:
-
-    python3 .github/scripts/stamp_versions.py
-
-The site-files workflow runs it after every push that changes a stylesheet or script.
-Prints the pages it changed.
-"""
+"""Stamp every link to the site's own stylesheet and scripts with a short hash of that file."""
 import hashlib, os, re, sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."

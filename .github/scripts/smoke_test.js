@@ -1,11 +1,4 @@
-// Smoke test: opens every main page of the site in a real browser, on a computer screen and
-// a phone screen, and fails if a page shows a script error, does not fill in its content, or
-// is wider than the phone screen. The company sheet is replaced by the example files
-// (catalog-template.csv and friends), so the test checks the site's code, not the sheet's
-// contents; the sheet itself is checked by check/index.html.
-//
-// Run from the site folder with a local server on port 8080:
-//   python3 -m http.server 8080 &  node .github/scripts/smoke_test.js
+// Smoke test.
 const { chromium } = require("playwright");
 const path = require("path");
 
@@ -13,7 +6,6 @@ const BASE = process.env.SITE_BASE || "http://localhost:8080/";
 const ROOT = path.resolve(__dirname, "..", "..");
 const SHEET = { "1616221061": "catalog-template.csv", "1963827872": "contracts-template.csv" };
 
-// Each page: what must be on it once its scripts have run.
 const PAGES = [
   { path: "index.html", wait: "#goods-grid .item", min: { "#goods-grid .item": 1, ".jumpbar a": 3 } },
   { path: "contractors/index.html", wait: "#job-list .job", min: { "#job-list .job": 1 } },
@@ -41,7 +33,6 @@ const SCREENS = { computer: { width: 1280, height: 900 }, phone: { width: 375, h
         route.fulfill({ path: path.join(ROOT, gid ? SHEET[gid] : "constants-template.csv"), contentType: "text/csv" });
       });
       await page.route(/goatcounter|gc\.zgo\.at/, route => route.abort());
-      // Where the test machine cannot reach the CDN, CDN_DIR points to a local node_modules.
       if (process.env.CDN_DIR) await page.route(/cdn\.jsdelivr\.net/, route => route.fulfill({
         path: path.join(process.env.CDN_DIR, route.request().url().includes("katex") ? "katex/dist/katex.min.js" : "marked/marked.min.js"),
         contentType: "application/javascript" }));

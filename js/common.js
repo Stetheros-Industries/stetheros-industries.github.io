@@ -1,4 +1,4 @@
-// Shared helpers: constants loading, CSV parsing, number formatting, math rendering.
+// Shared helpers.
 (function () {
   "use strict";
 
@@ -25,7 +25,6 @@
     return rows.map(r => r.map(s => s.trim())).filter(r => r.some(s => s !== ""));
   }
 
-  // Reads "0.25", "25%", "1,000", "Cr 1,000" and returns a number or NaN.
   function parseNumber(raw) {
     if (raw === null || raw === undefined) return NaN;
     let s = String(raw).trim().replace(/[,\s]/g, "").replace(/^cr/i, "");
@@ -43,10 +42,6 @@
   }
 
   // ---------- Loading the company sheet ----------
-  // Each tab of the sheet is saved in this browser after every successful load. If the sheet
-  // is slow (over 2.5 seconds) or cannot be reached, the page uses the saved copy at once and
-  // says so in a bar under the header; if a newer copy arrives later, the bar offers a reload.
-  // Saved copies older than 30 days are not used.
   const CACHE_MAX = 30 * 86400000, WAIT = 2500;
   function cacheGet(key) {
     try { const v = JSON.parse(localStorage.getItem("si-cache:" + key) || "null"); return v && Date.now() - v.at < CACHE_MAX ? v : null; }
@@ -83,8 +78,8 @@
   }
 
   // ---------- Constants ----------
-  const C = {};          // key -> value in use
-  const meta = {};       // key -> { spec, from: "sheet" | "default" }
+  const C = {};
+  const meta = {};
   const status = { source: "defaults", lastUpdated: null, warnings: [], loaded: false };
 
   CONSTANT_SPEC.forEach(s => { C[s.key] = s.value; meta[s.key] = { spec: s, from: "default" }; });
@@ -105,7 +100,7 @@
         if (!key || key.toLowerCase() === "key") return;
         if (key === "last_updated") { status.lastUpdated = r[1] || null; return; }
         const m = meta[key];
-        if (!m) return; // unknown rows (notes, headings) are ignored
+        if (!m) return;
         seen.add(key);
         const n = parseNumber(r[1]);
         const s = m.spec;
@@ -179,8 +174,6 @@
   }
 
   // ---------- Catalog tab ----------
-  // Dates may be written 2026-11-01 or 11/1/2026 (month first). Returns a Date,
-  // null for an empty cell, or undefined for a date that cannot be read.
   function parseDate(raw, endOfDay) {
     const s = String(raw || "").trim();
     if (!s) return null;
@@ -200,7 +193,6 @@
     if (dt.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
     return dt.toLocaleDateString("en-US", opts);
   }
-  // "20%", "20" and "0.2" all mean a 20% sale. Anything else means no sale.
   function parseSale(raw) {
     const s = String(raw || "").trim();
     let n = parseNumber(s);
@@ -208,8 +200,6 @@
     if (!s.endsWith("%") && n >= 1) n = n / 100;
     return n < 1 ? n : 0;
   }
-  // The sale fraction that applies now, or 0. A sale with a date that cannot
-  // be read is not shown, so a mistyped end date never advertises an old sale.
   function saleNow(it, now) {
     if (!it.sale) return 0;
     now = now || new Date();
@@ -219,8 +209,6 @@
     return it.sale;
   }
 
-  // An item is "new" for NEW_DAYS days from the date in its "listed" column, counting
-  // the listing day as the first. A date in the future or one that cannot be read shows nothing.
   const NEW_DAYS = 8;
   function isNew(it, now) {
     if (!(it.listed instanceof Date)) return false;
@@ -229,11 +217,6 @@
     return now >= it.listed && now < end;
   }
 
-  // The "stock" column holds availability (in stock, low, out of stock, unavailable) and,
-  // separately, whether the item is made to order. The two can be combined with a comma,
-  // e.g. "made to order, unavailable" (a Google Sheets dropdown with multiple selections
-  // writes exactly that). Returns { stock: "in" | "low" | "out" | "", mto: true | false }.
-  // Anything not recognised, or an empty cell, shows no label.
   function stockWord(t) {
     if (/^(out|none|sold|0$|no$|unavail|not |n\/a|closed|paused|on hold)/.test(t)) return "out";
     if (/^(low|few|limited)/.test(t)) return "low";
@@ -246,8 +229,6 @@
     return { stock: words.find(w => w && w !== "mto") || "", mto: words.includes("mto") };
   }
 
-  // opts.type: the type of every row when the sheet has no "type" column (the Contracts tab).
-  // opts.aliases: other names for columns, e.g. { pay: "price" }.
   function parseCatalog(text, example, opts) {
     opts = opts || {};
     const rows = parseCSV(text);
@@ -299,7 +280,6 @@
         sort: isNaN(sort) ? 1e9 + idx : sort
       });
     });
-    // Categories appear in the order of their first item; items by sort, then name.
     const firstSort = {};
     out.forEach(i => { const k = i.type + "|" + i.category; firstSort[k] = Math.min(firstSort[k] ?? Infinity, i.sort); });
     out.sort((a, b) => (firstSort[a.type + "|" + a.category] - firstSort[b.type + "|" + b.category]) || (a.sort - b.sort) || a.name.localeCompare(b.name));
@@ -318,9 +298,6 @@
     return Object.assign(parseCatalog(text, example), { example });
   }
 
-  // Contract jobs come from their own Contracts tab (CONTRACTS_CSV_URL in js/config.js).
-  // Without that link: the example jobs while the catalog is not connected either, or else
-  // any rows with type "contract" on the Catalog tab.
   const CONTRACT_ALIASES = { pay: "price", location: "locations", where: "locations", job: "name", kind: "category", time: "time_allowed", "time allowed": "time_allowed", "open until": "deadline", "paid by": "paid_by" };
   async function loadContracts() {
     const url = (window.CONTRACTS_CSV_URL || "").trim();
@@ -340,10 +317,6 @@
     const root = window.SITE_ROOT || "";
     return /^https?:\/\//i.test(img) ? img : `${root}images/${img}`;
   }
-  // Every picture uploaded to images/ also gets small, fast copies made automatically
-  // (see .github/scripts/optimize_images.py): images/thumb/<name>.webp for cards and
-  // images/opt/<name>.webp for the item window. <name> is the file name in lower case,
-  // with anything other than letters and digits turned into dashes.
   function imgSlug(file) {
     return String(file).replace(/\.[^.\/]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
@@ -351,14 +324,11 @@
     if (!img || /^https?:\/\//i.test(img) || !size) return imageSrc(img);
     return `${window.SITE_ROOT || ""}images/${size}/${imgSlug(img)}.webp`;
   }
-  // src and fallback attributes for an <img>: the small copy first, then the original file.
   function imgAttrs(img, size) {
     const small = imageVariant(img, size), orig = imageSrc(img);
     return `src="${esc(small)}"${small !== orig ? ` data-fallback="${esc(orig)}"` : ""}`;
   }
 
-  // GitHub Pages treats Iron.png and iron.png as different files. When a picture fails to
-  // load, try the same name in lower case, capitalized, and upper case before giving up.
   function imgAlternates(url) {
     if (/^https?:\/\//i.test(url) && !url.startsWith(location.origin)) return [];
     const m = String(url).match(/^(.*\/)?([^\/?#]+)$/);
@@ -367,7 +337,6 @@
     return [...new Set([lo, lo.charAt(0).toUpperCase() + lo.slice(1), f.toUpperCase()].map(x => dir + x))].filter(x => x !== url);
   }
   function imgRetry(img) {
-    // A small copy that does not exist yet (a picture uploaded minutes ago): use the original.
     const fb = img.getAttribute("data-fallback");
     if (fb) { img.removeAttribute("data-fallback"); img.dataset.orig = fb; img.dataset.tried = ""; img.src = fb; return true; }
     const orig = img.dataset.orig || img.getAttribute("src");
@@ -380,7 +349,6 @@
     return true;
   }
 
-  // Copies text, falling back to a prompt where the clipboard is blocked.
   function copyText(text, done) {
     const fallback = () => window.prompt("Copy this:", text);
     if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(() => done && done(), fallback);

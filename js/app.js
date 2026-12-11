@@ -1,4 +1,4 @@
-// Calculator page: renders the cards for the chosen mode and recomputes on input.
+// Calculator page.
 (function () {
   "use strict";
   const { C, meta, status, fmt, fmtConst, tex, secLink, esc, parseNumber, parseCSV } = SI;
@@ -7,7 +7,6 @@
   let mode = "member";
   try { mode = localStorage.getItem("si-mode") || "member"; } catch (e) { /* storage blocked */ }
   if (["#board", "#member", "#government"].includes(location.hash)) mode = location.hash.slice(1);
-  // A shared link: calculator/index.html?mode=member&calc=<id>&v=<values>#c-<id>
   const shared = new URLSearchParams(location.search);
   if (["member", "board", "government"].includes(shared.get("mode"))) mode = shared.get("mode");
   if (!["member", "board", "government"].includes(mode)) mode = "member";
@@ -171,7 +170,6 @@
     });
   }
 
-  // Fills a calculator from a shared link, once, after the first render.
   function applyShared() {
     const id = shared.get("calc"), raw = shared.get("v");
     if (!id || !raw) return;

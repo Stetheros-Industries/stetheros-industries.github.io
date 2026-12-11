@@ -1,20 +1,8 @@
-// Stetheros Industries website: configuration.
-//
-// SHEET_CSV_URL is the "Publish to web" CSV link of the Constants tab.
-// CATALOG_CSV_URL is the "Publish to web" CSV link of the Catalog tab.
-// CONTRACTS_CSV_URL is the "Publish to web" CSV link of the Contracts tab (contract jobs).
-// Each tab has its own link (see README.md). Leave a link empty to run on the
-// built-in starting values (constants) or the example items (catalog).
+// Stetheros Industries website.
 window.SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSZUn_e6HAYiMersD33BJ_7LhHgQ7I0V1xvDrM36g9WTkrhH6NckrzF8roG3BKc5r6fi_NqKMD3bZu7/pub?gid=1971219426&single=true&output=csv";
 window.CATALOG_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSZUn_e6HAYiMersD33BJ_7LhHgQ7I0V1xvDrM36g9WTkrhH6NckrzF8roG3BKc5r6fi_NqKMD3bZu7/pub?gid=1616221061&single=true&output=csv";
 window.CONTRACTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSZUn_e6HAYiMersD33BJ_7LhHgQ7I0V1xvDrM36g9WTkrhH6NckrzF8roG3BKc5r6fi_NqKMD3bZu7/pub?gid=1963827872&single=true&output=csv";
 
-// Every constant the calculator uses. The sheet overrides `value` by `key`.
-// `min` and `max` are safety limits: a sheet value outside them is ignored,
-// the default is used instead, and the page shows a warning. They are kept
-// in code on purpose, so a typo in the sheet cannot silently change results.
-// `pct: true` means the value is a fraction (0.25) and is shown as 25%.
-// The sheet may hold either 0.25 or 25%.
 window.CONSTANT_SPEC = [
   { key: "member_share",          label: "Member share of revenue",                    section: "4.1",  value: 0.80, min: 0, max: 1,   pct: true },
   { key: "upfront_fraction",      label: "Up-front share of the member's cut",         section: "4.3",  value: 0.20, min: 0, max: 1,   pct: true },

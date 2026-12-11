@@ -45,8 +45,6 @@
   .doc blockquote { margin: 0 0 16px; padding: 10px 14px; background: var(--sunken); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; }
   .doc blockquote p:last-child { margin-bottom: 0; }
   .doc p[id] { scroll-margin-top: calc(var(--head-h) + 16px); }
-  /* A linked clause is marked, then the mark fades after about two seconds. With reduced
-     motion the mark stays, as before. */
   .doc p:target, .doc h2:target, .doc .is-jump { background: var(--warn-bg); box-shadow: 0 0 0 6px var(--warn-bg); border-radius: 2px; animation: clause-fade 2.6s ease-in 0.2s forwards; }
   @keyframes clause-fade { 0%, 45% { background-color: var(--warn-bg); box-shadow: 0 0 0 6px var(--warn-bg); } 100% { background-color: transparent; box-shadow: 0 0 0 6px transparent; } }
   .doc .math { margin: 4px 0 14px; padding: 10px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -56,7 +54,6 @@
   .doc a.ref { white-space: nowrap; }
   .doc-note { font-size: 14px; color: var(--muted); margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
   .loading { color: var(--muted); }
-  /* Version switch and "go to clause" box, at the top of the side menu. */
   .toc .toc-h { margin: 0 0 8px; }
   .toc .ver { display: grid; width: 100%; margin: 0 0 14px; }
   .toc .ver button { text-align: left; padding: 7px 12px; border-top: 1px solid var(--line); }

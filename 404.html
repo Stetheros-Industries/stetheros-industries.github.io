@@ -7,15 +7,11 @@
 <title>Page not found · Stetheros Industries</title>
 <meta name="robots" content="noindex">
 <script>
-  // An item link (/item/<key>/) made before that item's page was generated: open the item
-  // in the catalog instead. GitHub Pages shows this page for every missing address.
   (function () {
     var m = location.pathname.match(/^\/item\/([^\/]+)\/?(?:index\.html)?$/i);
     if (m) location.replace("/index.html#item-" + m[1]);
-    // A policy link (/policy/8.5/) made before that clause's page was generated.
     var c = location.pathname.match(/^\/policy\/(\d+(?:\.\d+)?)\/?(?:index\.html)?$/);
     if (c) location.replace("/policy/index.html#s" + c[1].replace(".", "-"));
-    // A contract job link (/contractors/<id>/) made before that job's page was generated.
     var j = location.pathname.match(/^\/contractors\/([^\/]+)\/?(?:index\.html)?$/i);
     if (j && j[1] !== "index.html") location.replace("/contractors/index.html#job-" + j[1]);
   })();

@@ -1,36 +1,32 @@
-/* A division's own colour, lightened for text so it stays readable on the dark background. */
+/* Stetheros Industries site styles. */
+
 [style*="--b-acc"] { --b-text: color-mix(in srgb, var(--b-acc) 70%, #ffffff); }
 
-/* The site's only palette (dark mode only), drawn from the logo. Each meaning colour has one job;
-   see docs/design-style-guide.md. Print styles at the end swap these for black on white. */
 :root {
-  /* Surfaces and text */
-  --band: #0a0f14; --band-ink: #e5eaef; /* header bar */
+  --band: #0a0f14; --band-ink: #e5eaef;
   --paper: #0f151b; --surface: #17202a; --sunken: #121a22; --line: #2a3643;
   --ink: #e5eaef; --muted: #9aa6b2;
-  --page: var(--paper); /* the page colour, kept when a section restyles --paper */
-  /* Accent and meaning colours */
-  --accent: #e6773f; --accent-ink: #10161c; /* company orange */
-  --steel: #79a6dd; /* links, neutral information */
+  --page: var(--paper);
+  --accent: #e6773f; --accent-ink: #10161c;
+  --steel: #79a6dd;
   --good: #6fcf97; --good-bg: #16301f;
   --warn: #f0b75e; --warn-bg: #33270f;
   --bad: #f08a8a; --bad-bg: #3a1a1a;
   --neutral-bg: #1c2733;
-  --teal: #4fd1cf; --teal-bg: #0f2c2d; /* the teal diamond of the logo, for New labels only */
-  --navy: #003366; --navy-edge: #4a78b0; /* the dark blue "consumer" diamond, for Compact nations */
-  --loc: #b9a6f2; /* store locations; lavender, so it is not mistaken for teal New or blue Made to order */
-  /* Type and shape */
+  --teal: #4fd1cf; --teal-bg: #0f2c2d;
+  --navy: #003366; --navy-edge: #4a78b0;
+  --loc: #b9a6f2;
   --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
   --radius: 6px;
-  --head-h: 72px; /* header height; js/header.js keeps it exact */
+  --head-h: 72px;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: calc(var(--head-h) + var(--jump-h, 0px) + 16px); } /* --jump-h: the catalog's pinned section bar */
+html { scroll-padding-top: calc(var(--head-h) + var(--jump-h, 0px) + 16px); }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
 a { color: var(--steel); }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
@@ -38,7 +34,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
-/* Header band */
 .band { background: var(--band); color: var(--band-ink); position: sticky; top: 0; z-index: 50; transition: box-shadow 0.2s; }
 .band.scrolled { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28); }
 .band .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 14px; }
@@ -51,7 +46,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .topnav a[aria-current="page"] { background: rgba(255,255,255,0.12); }
 .topnav a:hover { background: rgba(255,255,255,0.08); }
 
-/* Mode switch + status */
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-block: 18px 6px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
 .seg button { font: 600 14px var(--body); border: 0; background: transparent; color: var(--muted); padding: 8px 16px; cursor: pointer; }
@@ -64,7 +58,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .use-notice { margin: 0 0 8px; max-width: 80ch; font-size: 13.5px; color: var(--muted); padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
 .linkish { font: inherit; color: var(--steel); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 
-/* Constants panel */
 details.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-block: 10px 20px; }
 details.panel > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
 .panel-body { padding: 0 16px 16px; }
@@ -73,7 +66,6 @@ details.panel > summary { cursor: pointer; padding: 12px 16px; font-weight: 600;
 .src { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--neutral-bg); color: var(--muted); white-space: nowrap; }
 .src-sheet { background: var(--good-bg); color: var(--good); }
 
-/* Main grid */
 .main { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; padding-bottom: 48px; }
 .side { position: sticky; top: calc(var(--head-h) + 16px); max-height: calc(100vh - var(--head-h) - 32px); overflow-y: auto; }
 .side h2 { font: 600 13px var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
@@ -84,7 +76,6 @@ details.panel > summary { cursor: pointer; padding: 12px 16px; font-weight: 600;
 #jump { display: none; width: 100%; margin-bottom: 12px; padding: 8px; font: inherit; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
 #cards { display: grid; gap: 20px; min-width: 0; }
 
-/* Calculator card */
 .calc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; min-width: 0; scroll-margin-top: calc(var(--head-h) + 16px); }
 .calc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 .calc h3 { font: 600 22px/1.15 var(--display); letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
@@ -120,7 +111,6 @@ a.sec:hover { border-color: var(--steel); }
 .chip.tone-bad { background: var(--bad-bg); color: var(--bad); }
 .notes { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 
-/* Output table */
 .outwrap:empty { display: none; }
 .outwrap { margin-top: 16px; }
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -134,7 +124,6 @@ td.numc, .numc { font-family: var(--mono); font-variant-numeric: tabular-nums; t
 .btn.ghost { background: transparent; color: var(--accent); }
 .copied { font-size: 13px; color: var(--muted); }
 
-/* How this is calculated */
 details.how { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
 details.how > summary { cursor: pointer; font-weight: 600; color: var(--steel); }
 .how-body { display: grid; gap: 14px; margin-top: 12px; }
@@ -164,7 +153,6 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 
 /* ---------- Home: hero ---------- */
 .hero { background: var(--band); color: var(--band-ink); border-top: 1px solid rgba(255,255,255,0.08); }
-/* Kept short, so the goods start on the first screen. */
 .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding-block: 22px 24px; }
 .hero h1 { font: 700 clamp(30px, 3.6vw, 42px)/1.05 var(--display); letter-spacing: 0.01em; margin: 0 0 10px; text-wrap: balance; max-width: 22ch; }
 .hero p { margin: 0; max-width: 64ch; color: var(--band-ink); opacity: 0.86; font-size: 16px; }
@@ -176,7 +164,6 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 .jump-links { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 6px; }
 .jump-links a { color: var(--muted); text-decoration: none; font: 600 14px var(--body); padding: 7px 12px; border-radius: var(--radius); }
 @media (hover: hover) { .jump-links a:hover { color: var(--ink); background: var(--surface); } }
-/* The section in view: brighter text and an orange underline, so it is not shown by color alone. */
 .jump-links a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: var(--radius) var(--radius) 0 0; }
 @media (min-width: 601px) { .jumpbar { position: sticky; top: var(--head-h); z-index: 45; } }
 
@@ -186,7 +173,6 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 .notice { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
 .notice h2 { font: 600 19px var(--display); letter-spacing: 0.02em; margin: 0 0 6px; }
 .notice p { margin: 0; color: var(--muted); font-size: 14.5px; }
-/* One strip above the goods: the currency on the left, the visitor's discount on the right. */
 .pricing { background: var(--sunken); border-radius: var(--radius); padding: 12px 16px; display: grid; gap: 10px; }
 .pricing-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
 .pricing-cr { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); max-width: 60ch; }
@@ -232,8 +218,6 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 .price .unit { font-size: 13px; color: var(--muted); }
 .price .disc { flex-basis: 100%; font: 600 18px var(--mono); color: var(--accent); }
 .price .disc small { font: 500 12.5px var(--body); color: var(--muted); }
-/* Cards: the price sits under the name; the description is held to two lines; stock and
-   location labels go to the foot of the card so they line up across a row. */
 .item .price { margin-top: 2px; padding-top: 0; }
 .item .price .list { font-size: 20px; }
 .item .price .list.struck { font-size: 14px; }
@@ -251,13 +235,11 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 
 @media (max-width: 700px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
-  /* Phones: the logo sits beside the heading, and the text and buttons run full width below. */
   .hero-inner { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 0; align-items: start; }
   .hero-text { display: contents; }
   .hero h1 { grid-column: 1; grid-row: 1; align-self: center; margin-bottom: 12px; }
   .hero-mark { grid-column: 2; grid-row: 1; align-self: center; width: clamp(96px, 30vw, 132px); margin-bottom: 12px; }
   .hero p { grid-column: 1 / -1; }
-  /* Phones: the heading says what the page is; the goods come sooner without the paragraph. */
   @media (max-width: 600px) { .hero p { display: none; } }
   .notice-row { grid-template-columns: minmax(0, 1fr); }
   .svc { grid-template-columns: minmax(0, 1fr); }
@@ -289,7 +271,6 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 
 @media (max-width: 700px) { .stores-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) {
-  /* Phones: compact store rows, picture on the left, like goods and services */
   .store { grid-template-columns: 92px minmax(0, 1fr); min-height: 76px; }
   .store-img.empty img { width: 32px; }
   .store-text { padding: 8px 10px; gap: 0; }
@@ -303,10 +284,8 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
   .brand img { height: 34px; }
   .brand b { font-size: 20px; }
   .brand small { display: none; }
-  /* The links wrap to a second row on the narrowest phones rather than hide past the edge. */
   .topnav { width: 100%; gap: 2px; margin-inline: -4px; }
   .topnav a { white-space: nowrap; padding: 5px 7px; font-size: 13.5px; }
-  /* iPhones zoom the whole page when a field's text is under 16px, so fields are 16px here. */
   input, select, textarea { font-size: 16px !important; }
 }
 
@@ -418,11 +397,8 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .chip-btn.chip-new[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--surface); }
 .svc-chips { margin: 10px 0 0; }
 
-/* Item names and pictures open the item's window */
 .title-btn { all: unset; cursor: pointer; font: inherit; color: inherit; text-align: left; }
 .title-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-/* On cards the name's button stretches over the whole card, so a click anywhere opens the
-   item; links inside the card (a division badge) stay on top and keep working. */
 .item, .svc { position: relative; }
 .item .title-btn::after, .svc .title-btn::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .item .brand-badge, .svc .brand-badge { position: relative; z-index: 2; }
@@ -438,7 +414,6 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .item .thumb-open { display: contents; }
 @media (max-width: 600px) { .item > .thumb-open { display: block; } .item > .thumb-open > .thumb { height: 100%; } }
 
-/* Services: a picture on the left like goods, opening the service's window */
 .svc { padding: 0; overflow: hidden; grid-template-columns: 128px minmax(0, 1fr) auto; align-items: stretch; column-gap: 18px; }
 .svc > .svc-thumb { display: block; }
 .svc > .svc-thumb .thumb { height: 100%; min-height: 104px; aspect-ratio: auto; }
@@ -490,13 +465,10 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .dlg-stock { margin-top: 12px; margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
 
 /* ---------- Announcement banner ---------- */
-/* Notices: a strip under the sticky header (js/notices.js), and the tab they fold into. */
 .notice-strip { border-top: 1px solid rgba(255, 255, 255, 0.08); }
-/* Each notice fills the whole width of the header; its text and × line up with the page. */
 .hnotice { --c: var(--steel); background: color-mix(in srgb, var(--c) 22%, var(--band)); border-bottom: 1px solid color-mix(in srgb, var(--c) 45%, var(--band)); overflow: hidden; }
 .hnotice:last-child { border-bottom: 0; }
 .notice-strip .hnotice .wrap { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
-/* The notice colour comes from its category (js/notices.js); only the site's own colours. */
 .hnotice.c-orange { --c: var(--accent); } .hnotice.c-yellow { --c: var(--warn); } .hnotice.c-red { --c: var(--bad); }
 .hnotice.c-green { --c: var(--good); } .hnotice.c-teal { --c: var(--teal); } .hnotice.c-navy { --c: var(--navy-edge); }
 .hnotice.c-purple { --c: var(--loc); }
@@ -548,8 +520,26 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .order-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .order-form .wide { grid-column: 1 / -1; }
 .order-form input, .order-form select, .order-form textarea { font: 15px var(--body); padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); width: 100%; }
-.order-steps { margin-top: 14px; margin-bottom: 10px; padding-left: 22px; font-size: 14px; }
-.order-dialog .dlg-actions { margin-bottom: 22px; align-items: center; }
+.ol-step { margin-top: 18px; }
+.ol-step + .ol-step { padding-top: 18px; border-top: 1px solid var(--line); }
+.ol-step h3 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 20px/1.2 var(--display); letter-spacing: 0.01em; }
+.ol-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 700 14px var(--mono); }
+.ol-step .fine { margin-top: 10px; }
+.ol-how { margin: 10px 0 0; font-size: 14.5px; max-width: 75ch; }
+.ol-preview-label { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.ol-preview { margin: 0; padding: 12px 14px; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line);
+  font: 13px/1.5 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ol-copied { margin: 10px 0 0; font-size: 14px; color: var(--good); font-weight: 500; }
+.ol-copied:empty { display: none; }
+.field-err { font-size: 13px; color: var(--bad); font-weight: 500; }
+.field-err:empty { display: none; }
+.order-dialog > .ol-send { position: sticky; bottom: 0; z-index: 2; margin: 18px 0 0; padding: 12px 22px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.ol-sum { margin: 0; font-size: 14px; color: var(--muted); }
+.ol-sum b { font: 600 17px var(--mono); color: var(--ink); margin-left: 4px; }
+.ol-sum small { font-size: 12.5px; }
+.order-dialog .dlg-actions { align-items: center; }
+@media (max-width: 600px) { .order-dialog > .ol-send { padding-inline: 16px; } }
 .order-dialog > p:only-of-type { margin-top: 16px; margin-bottom: 22px; }
 @media (max-width: 560px) { .order-form { grid-template-columns: minmax(0, 1fr); } }
 
@@ -611,13 +601,10 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .order-form { align-items: start; }
 
 /* ---------- Pop-up windows fit the visible screen ---------- */
-/* On phones, vh counts the area behind the browser's toolbars, so a window sized in vh can
-   slide under the address bar. dvh is the area actually visible; older browsers keep vh. */
 .item-dialog { max-height: min(88dvh, 900px); }
 @media (max-width: 560px) {
   .item-dialog { max-height: calc(100dvh - 48px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
-/* The details come before the price and the order box, set off by a line. */
 .dlg-details { padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 .dlg-details > :last-child { margin-bottom: 10px; }
 
@@ -638,9 +625,6 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .order-table td small.ol-where.warn { color: var(--warn); font-weight: 600; }
 
 /* ---------- Catalog header: route map ---------- */
-/* Faint rail and trade-route lines (assets/hero-routes.svg) under soft glows in the logo's
-   orange, teal, and navy. A dark fade on the left keeps the heading readable; on phones,
-   where the text spans the whole width, a veil dims the lines further. */
 .hero-routes {
   --hero-veil: linear-gradient(transparent, transparent);
   background:
@@ -680,7 +664,6 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .job:not(:has(.job-thumb)) { grid-template-columns: minmax(0, 1fr); }
 .job.is-target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .job.is-taken { opacity: 0.9; }
-/* On wide screens the picture sits on the right, so every job's text starts at the same edge. */
 .job-thumb { grid-column: 2; grid-row: 1; }
 .job-main { grid-column: 1; grid-row: 1; }
 .job:not(:has(.job-thumb)) .job-main { grid-column: 1 / -1; }
@@ -711,15 +694,12 @@ body:has(.item-dialog[open]) { overflow: hidden; }
   .job-thumb img { aspect-ratio: 16 / 9; }
 }
 .job-terms { margin: -2px 0 10px; font-size: 13.5px; color: var(--muted); }
-/* Job title labels share one size: New, Taken, Example. */
 .job-main h3 .new-tag, .job-main h3 .taken-tag, .job-main h3 .ex { display: inline-block; vertical-align: 3px; font: 600 11.5px/1.5 var(--body); letter-spacing: 0.04em; padding: 1px 8px; border-radius: 99px; }
 
-/* Shown when a page uses the copy of the company sheet saved in the browser (js/common.js). */
 .stale-bar { background: var(--warn-bg); color: var(--ink); border-bottom: 1px solid var(--line); font-size: 14px; }
 .stale-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-block: 8px; }
 .btn.small { padding: 4px 10px; font-size: 13px; }
 
-/* Sheet check page (check/index.html) */
 .check-page { padding-block: 24px 48px; max-width: 1000px; }
 .check-summary { padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); font-weight: 600; }
 .check-summary.good { background: var(--good-bg); color: var(--good); }
@@ -738,7 +718,6 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .check-table .lvl-info .lvl { color: var(--muted); }
 .tablewrap { overflow-x: auto; }
 
-/* On touch screens, small controls get a taller tap area without moving anything. */
 @media (pointer: coarse) {
   .clause-link, .linkish { padding-top: 7px; padding-bottom: 7px; margin-top: -7px; margin-bottom: -7px; }
   .copy-coords { padding: 5px 11px; }
@@ -747,7 +726,6 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 }
 
 /* ---------- Printing ---------- */
-/* Prints the content only, in black on white: the policy document, a list of goods, or a job. */
 @media print {
   :root {
     --paper: #ffffff; --surface: #ffffff; --sunken: #f3f3f3; --ink: #000000; --muted: #444444; --line: #bbbbbb;
@@ -787,7 +765,6 @@ body:has(.item-dialog[open]) { overflow: hidden; }
   .chip-btn { flex: none; }
 }
 
-/* Quantity box with − and + buttons (item window and order list) */
 .stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
 .stepper input { border: 0 !important; border-radius: 0 !important; width: 4.5em; text-align: center; background: transparent; }
 .stepper .step { all: unset; box-sizing: border-box; display: grid; place-items: center; min-width: 32px; min-height: 32px; font: 600 17px var(--body); color: var(--ink); cursor: pointer; background: var(--sunken); }
@@ -796,15 +773,10 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 .stepper .step[disabled] { color: var(--muted); opacity: 0.5; cursor: default; }
 .order-table .stepper input { width: 3.6em; }
 .ol-cleared { padding: 8px 12px; border-radius: var(--radius); background: var(--sunken); }
-.hub > * { min-width: 0; } /* lets the scrolling chip row stay inside the page on phones */
+.hub > * { min-width: 0; }
 
 
-/* ---------- Motion ----------
-   Kept short and only where it shows a change. Everything here is switched off for visitors
-   whose device asks for reduced motion (see the prefers-reduced-motion rule near the top). */
 
-/* Item and order windows fade in with a slight rise; browsers that cannot animate a closing
-   window simply close it at once. */
 @media (prefers-reduced-motion: no-preference) {
   .item-dialog { opacity: 0; transform: translateY(8px) scale(0.98);
     transition: opacity 0.16s ease, transform 0.16s ease, overlay 0.16s allow-discrete, display 0.16s allow-discrete; }
@@ -816,15 +788,12 @@ body:has(.item-dialog[open]) { overflow: hidden; }
   @starting-style { .item-dialog[open]::backdrop { background-color: rgba(8, 12, 18, 0); } }
 }
 
-/* The count on the Order list button bumps when an item is added. */
 .order-fab b.bump { animation: fab-bump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes fab-bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
 
-/* A job opened from a link is outlined, then the outline fades. */
 .job.is-target { animation: target-fade 2.6s ease-in 0.2s forwards; }
 @keyframes target-fade { 0%, 45% { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); } 100% { border-color: var(--line); box-shadow: 0 0 0 1px transparent; } }
 
-/* Placeholder cards while the sheet loads; a soft sheen passes over them. */
 .skel { pointer-events: none; }
 .skel-thumb { aspect-ratio: 4 / 3; background: var(--sunken); }
 .skel-body, .job.skel .job-main { display: grid; gap: 10px; padding: 14px 16px 18px; }

@@ -1,18 +1,4 @@
-// Contractors page: paid jobs open to people outside the company, one row each on the
-// Contracts tab of the company sheet (CONTRACTS_CSV_URL in js/config.js).
-//   name         the job
-//   category     the kind of job (Mining, Hauling, Building, ...); several, separated by commas
-//   pay, unit    the pay, e.g. 200 and "per stack delivered"; leave pay empty for "agreed when claimed"
-//   description  one or two sentences
-//   details      requirements; lines starting with "- " become bullet points
-//   location     where the work is (free text)
-//   time_allowed how long the contractor has to finish once the job is claimed, e.g. "5 days"
-//   payment      when the pay is due, e.g. "half up front"; empty means after the work is checked
-//   paid_by      for a job a member pays from their own funds (§8.6), that member
-//   deadline     the last day the job is open to claim; it disappears after that day
-//   status       empty or "open"; "taken" shows the job as taken; "closed" or "filled" hides it
-//   contact      who to message; empty means the Sales role
-//   listed       date posted (shows a New label for 8 days); image optional
+// Contractors page.
 (function () {
   "use strict";
   const { esc, fmt, fmtDate, loadContracts, imgAttrs } = SI;
@@ -56,8 +42,6 @@
     const key = keyOf(j), st = state(j);
     const pay = j.price === null ? "Agreed when you claim it" : `<b>${fmt(j.price, "cr")}</b>${j.unit ? ` ${esc(j.unit)}` : ""}`;
     const where = j.locations && j.locations.length ? `<div><dt>Where</dt><dd>${esc(j.locations.join(", "))}</dd></div>` : "";
-    // Who to message: the job's contact; for a job a member pays for (§8.6), that member;
-    // otherwise the Sales role.
     const who = j.contact || j.paidBy;
     const contact = who ? `<strong>${esc(who)}</strong>` : `someone with the <strong>@Sales</strong> role`;
     return `<article class="job${st === "taken" ? " is-taken" : ""}" id="job-${esc(key)}">
@@ -84,7 +68,6 @@
     const now = Date.now();
     return jobs.filter(j => state(j) !== "closed" && !(j.deadline instanceof Date && j.deadline.getTime() < now));
   }
-  // Filters: "New" (jobs posted in the last 8 days) when there are any, then the kinds of job.
   const NEW = "__new__";
   function renderChips() {
     const cats = [...new Set(visible().flatMap(catsOf))];
@@ -108,7 +91,6 @@
       : `<div class="no-jobs"><p><strong>No contract jobs are open right now.</strong> Join our Discord server and take the @Contractor role to be pinged when a new job is posted.</p></div>`;
   }
 
-  // A link to one job (#job-<id>) scrolls to it and outlines it.
   function focusHash() {
     const m = location.hash.match(/^#job-(.+)$/);
     const el = m && document.getElementById("job-" + decodeURIComponent(m[1]));
@@ -118,8 +100,6 @@
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-copy-job]");
     if (c) {
-      // Each job has its own page at contractors/<id>/, which gives the link a preview of
-      // the job in Discord and then opens it here.
       const url = new URL(encodeURIComponent(c.dataset.copyJob) + "/", location.href.split("#")[0].replace(/[^/]*$/, "")).href;
       SI.copyText(url, () => { c.textContent = "Link copied"; setTimeout(() => { c.textContent = "Copy link"; }, 1800); });
     }
@@ -133,7 +113,6 @@
     if (r.example) { status.hidden = false; status.textContent = "Showing example jobs: the company sheet is not connected yet."; }
     renderChips(); render(); focusHash();
     window.addEventListener("hashchange", focusHash);
-    // Notices whose page column says contractors live on the Catalog tab.
     if (SI.showNotices) SI.loadCatalog().then(c => SI.showNotices(c.items, "contractors")).catch(() => {});
   }).catch(() => {
     list.innerHTML = `<p class="muted">The jobs could not be loaded. Please try again later.</p>`;

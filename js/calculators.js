@@ -1,11 +1,8 @@
-// Calculator definitions. Each one names the clauses it implements, the formulas
-// shown in its "How this is calculated" panel, its inputs, and a compute function.
-// Constants come from SI.C (the sheet, or the starting values).
+// Calculator definitions.
 (function () {
   "use strict";
   const { parseNumber: N, parseBool: B } = SI;
 
-  // Input helpers. Defaults are worked examples, mostly from the document.
   const num = (id, label, value, extra) => Object.assign({ id, label, type: "num", value }, extra || {});
   const pct = (id, label, value, extra) => Object.assign({ id, label, type: "pct", value }, extra || {});
   const yn = (id, label, value, extra) => Object.assign({ id, label, type: "yn", value }, extra || {});

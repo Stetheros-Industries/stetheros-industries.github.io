@@ -1,10 +1,4 @@
-// Policy page: renders one of three versions of the policy, each the Markdown export of a
-// company document, puts the formulas back where the export left image placeholders, adds
-// an anchor to every section and clause, and links every "§" reference.
-//   full     policy.md    the full policy document (the default, and the one that governs)
-//   members  members.md   the Member Quick Reference
-//   nations  nations.md   Relations with Nations and Governments
-// The version is chosen with the buttons above the document or with ?doc= in the link.
+// Policy page.
 (function () {
   "use strict";
   const doc = document.getElementById("doc");
@@ -33,7 +27,6 @@
   }
 
   function placeholderToDiv(md) {
-    // The export writes each image as a line like: &#91;image: Formula: …\]
     return md.replace(/^&#91;image:[ \t]*(.*?)\\?\][ \t]*$/gm, (m, alt) =>
       `\n<div class="fig-ph" data-alt="${alt.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></div>\n`);
   }
@@ -42,7 +35,6 @@
     const d = document.createElement("div");
     d.className = "math";
     d.innerHTML = SI.tex(tex, true);
-    // A long formula scrolls sideways on a phone; make it reachable by keyboard too.
     d.tabIndex = 0; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Formula");
     return d;
   }
@@ -80,7 +72,6 @@
       } else if (tag === "PRE") {
         if (full && sec && DOC_FORMULAS[sec] && !used[sec]) { used[sec] = true; el.replaceWith(mathBlock(DOC_FORMULAS[sec])); }
       } else if (tag === "TABLE") {
-        // An empty corner cell (a table with row labels) gets a name for screen readers.
         el.querySelectorAll("thead th").forEach(th => { if (!th.textContent.trim()) th.innerHTML = '<span class="visually-hidden">Item</span>'; });
         const w = document.createElement("div"); w.className = "tablewrap";
         el.replaceWith(w); w.appendChild(el);
@@ -88,16 +79,12 @@
     });
     toc.innerHTML = tocItems.join("");
 
-    // A small button after each clause label and section heading copies a link to it.
     doc.querySelectorAll("p[id], h2[id]").forEach(el => {
       const label = el.tagName === "H2" ? el.textContent.trim().split(/\s+/)[0] : el.firstElementChild.textContent.trim().replace(/\s.*$/, "");
       const b = document.createElement("button");
       b.type = "button"; b.className = "clause-link"; b.textContent = "Copy link";
-      b.setAttribute("aria-label", "Copy link to " + label); // starts with the visible words, for voice control
+      b.setAttribute("aria-label", "Copy link to " + label);
       b.addEventListener("click", () => {
-        // §-numbered sections and clauses have their own page at policy/<number>/, which gives
-        // the link a preview of that clause in Discord. Other headings link by "#". The version
-        // travels with the link as ?doc=, so it opens the same version.
         const q = current === "full" ? "" : "?doc=" + current;
         const m = el.id.match(/^s(\d+(?:-\d+)?)$/);
         const url = m ? new URL(m[1].replace("-", ".") + "/" + q, location.href.split(/[?#]/)[0].replace(/[^/]*$/, "")).href
@@ -108,8 +95,6 @@
       if (el.tagName === "H2") el.appendChild(b); else el.firstElementChild.after(b);
     });
 
-    // Link "§4.3" style references (but not a clause's own label or headings). A reference to
-    // a clause this version leaves out opens it in the full document.
     const walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         if (!/§\d/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -145,8 +130,6 @@
     const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (t) { mark(t); t.scrollIntoView(); }
   }
-  // Marks the clause a link or the "Go to §" box led to; the mark fades after two seconds.
-  // (The browser's own :target mark misses clauses added after the page opened.)
   function mark(el) {
     document.querySelectorAll(".doc .is-jump").forEach(x => x.classList.remove("is-jump"));
     void el.offsetWidth;
@@ -157,12 +140,10 @@
   function load(md) {
     doc.innerHTML = marked.parse(placeholderToDiv(md), { gfm: true });
     enhance();
-    // A line at the top says which version this is.
     const note = document.createElement("p");
     note.className = "doc-note doc-desc"; note.id = "doc-desc";
     note.textContent = VERSIONS[current].desc;
     doc.prepend(note);
-    // A table wider than the screen scrolls sideways; make it reachable by keyboard too.
     requestAnimationFrame(() => doc.querySelectorAll(".tablewrap").forEach(w => {
       if (w.scrollWidth > w.clientWidth + 1) { w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table"); }
     }));
@@ -196,14 +177,12 @@
     const b = e.target.closest("button[data-doc]");
     if (!b || b.dataset.doc === current) return;
     const v = b.dataset.doc;
-    // Keep a clause in view if the new version has it too.
     const keep = location.hash;
     history.replaceState(null, "", location.pathname + (v === "full" ? "" : "?doc=" + v) + keep);
     show(v, keep ? { keepHash: true } : { top: true });
     if (window.siTrack) window.siTrack("policy-" + v, "Policy version: " + v);
   });
 
-  // "Go to §": accepts 8.5, §8.5, 8, or "appendix".
   document.getElementById("clause-jump").addEventListener("submit", e => {
     e.preventDefault();
     const raw = document.getElementById("clause-in").value.trim().replace(/^§\s*/, "");
@@ -226,7 +205,6 @@
       : `§${SI.esc(raw)} is not in this version. <a href="index.html#${id}">Open it in the full document</a>.`;
   });
 
-  // On a phone the section list folds away; it opens with one tap and closes after a choice.
   const narrow = window.matchMedia("(max-width: 860px)");
   function fold() { tocBox.open = !narrow.matches; }
   fold();

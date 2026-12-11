@@ -1,6 +1,4 @@
 // Formulas exactly as they appear in the policy document, keyed by clause number.
-// The policy page shows these in place of the formula images, which the Markdown export drops.
-// Edit only if a formula in the document itself changes.
 window.DOC_FORMULAS = {
   "4.3": "\\begin{aligned}\n\\text{Up-front} &= 0.2 \\times 0.8 \\times p_{\\text{ref}}\\\\\n\\text{At sale} &= 0.8\\,p - \\text{Up-front}\\\\\n\\text{Company} &= 0.2\\,p\n\\end{aligned}",
   "5.2": "T_g = \\tau\\, D_g, \\qquad \\tau = 2",

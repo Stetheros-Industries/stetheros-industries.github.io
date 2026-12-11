@@ -1,12 +1,3 @@
-# Keeps two sets of generated files up to date, with no work by hand:
-#  - small, fast copies of every picture in images/ (images/opt, images/thumb, images/og)
-#  - one page per catalog item under item/, for link previews in Discord
-#  - one page per policy section and clause under policy/<number>/, likewise
-#  - one page per open contract job under contractors/<id>/, likewise
-#  - the ?v= stamp on every link to the stylesheet and scripts, so browsers fetch a changed
-#    file at once instead of using an old copy
-# Runs when pictures or the config are pushed, every hour (to follow the sheet), and on
-# demand from the Actions tab (Update site files → Run workflow).
 name: Update site files
 
 on:
@@ -80,7 +71,6 @@ jobs:
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      # Changes saved by this workflow do not start a site rebuild by themselves; ask for one.
       - name: Publish the site
         if: steps.save.outputs.changed == 'true'
         continue-on-error: true

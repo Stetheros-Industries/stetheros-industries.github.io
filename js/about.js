@@ -1,5 +1,4 @@
-// About page: lists the company's members (rows with type "member") and its branded
-// divisions (rows with type "brand") from the Catalog tab of the company sheet.
+// About page.
 (function () {
   "use strict";
   const { esc, loadCatalog, imageSrc } = SI;

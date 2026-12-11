@@ -1,14 +1,4 @@
-"""Build a small page for every open contract job, at contractors/<id>/index.html.
-
-When a job's link is pasted into Discord (or a similar app), the preview shows the job's
-title, pay, place, deadline, and description, and the picture if it has one. Opening the
-link goes to the job on the Contractors page.
-
-Reads the Contracts tab from CONTRACTS_CSV_URL in js/config.js. Without that link, it reads
-rows with type "contract" from the Catalog tab, or contracts-template.csv when no sheet is
-connected. Jobs that are closed, hidden, or past their deadline get no page, and pages
-for them are deleted.
-"""
+"""Build a small page for every open contract job, at contractors/<id>/index.html."""
 import csv, html, io, json, os, re, shutil, sys, urllib.request
 from datetime import date
 

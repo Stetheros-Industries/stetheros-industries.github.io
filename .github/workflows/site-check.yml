@@ -1,7 +1,3 @@
-# Opens every main page in a real browser after each change to the site's code, on a computer
-# screen and a phone screen, and fails if a page breaks (see .github/scripts/smoke_test.js).
-# GitHub emails the repository owner when a run fails. Runs can also be started by hand from
-# the Actions tab (Check the site → Run workflow).
 name: Check the site
 
 on:
