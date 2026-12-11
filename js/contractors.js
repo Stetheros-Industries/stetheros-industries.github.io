@@ -54,7 +54,7 @@
       ${j.image ? `<div class="job-thumb"><img ${imgAttrs(j.image, "thumb")} alt="" loading="lazy" onerror="if(!SI.imgRetry(this)){this.onerror=null;this.parentNode.remove();}"></div>` : ""}
       <div class="job-main">
         ${catsOf(j).length ? `<p class="cat">${esc(catsOf(j).join(" · "))}</p>` : ""}
-        <h3>${esc(j.name)}${SI.isNew(j) ? ' <span class="new-tag">New</span>' : ""}${st === "taken" ? ' <span class="taken-tag">Taken</span>' : ""}${j.example ? ' <span class="ex">Example</span>' : ""}</h3>
+        <h3><a class="job-link" href="${esc(encodeURIComponent(key))}/" data-open-job="${esc(key)}">${esc(j.name)}</a>${SI.isNew(j) ? ' <span class="new-tag">New</span>' : ""}${st === "taken" ? ' <span class="taken-tag">Taken</span>' : ""}${j.example ? ' <span class="ex">Example</span>' : ""}</h3>
         ${pay}
         ${meta ? `<ul class="job-meta">${meta}</ul>` : ""}
         ${j.description ? `<p class="desc">${esc(j.description)}</p>` : ""}
@@ -105,10 +105,26 @@
     document.querySelectorAll(".job.is-target").forEach(x => x.classList.remove("is-target"));
     if (el) { void el.offsetWidth; el.classList.add("is-target"); el.scrollIntoView({ block: "start" }); }
   }
+  const jobURL = key => new URL(encodeURIComponent(key) + "/", location.href.split("#")[0].replace(/[^/]*$/, "")).href;
+  SI.cardMenu(".job:not(.skel)", card => {
+    const key = card.id.replace(/^job-/, "");
+    const claim = card.querySelector("[data-job]");
+    return [
+      { label: "Copy link to this job", run: () => { SI.copyText(jobURL(key), () => {}); return { done: "Link copied" }; } },
+      { label: card.classList.contains("is-taken") ? "Open Discord" : "Claim on Discord", run: () => { claim.click(); return { away: true }; } },
+      { label: "Open in a new tab", run: () => { window.open(jobURL(key), "_blank", "noopener"); return { away: true }; } }
+    ];
+  });
   document.addEventListener("click", e => {
+    const o = e.target.closest("[data-open-job]");
+    if (o && SI.opensPlain(e)) {
+      e.preventDefault();
+      if (location.hash === "#job-" + o.dataset.openJob) focusHash(); else location.hash = "job-" + o.dataset.openJob;
+      return;
+    }
     const c = e.target.closest("[data-copy-job]");
     if (c) {
-      const url = new URL(encodeURIComponent(c.dataset.copyJob) + "/", location.href.split("#")[0].replace(/[^/]*$/, "")).href;
+      const url = jobURL(c.dataset.copyJob);
       SI.copyText(url, () => SI.copied(c, "Link copied", "Copy link to this job"));
     }
     const d = e.target.closest("[data-job]");

@@ -593,8 +593,9 @@
 
   // ---------- item details (a pop-up window, one at a time) ----------
   function itemKey(it) { return String(it.id || it.name).replace(/[^A-Za-z0-9_-]+/g, "-"); }
+  const itemURL = key => ROOT + "item/" + encodeURIComponent(key) + "/";
   function titleBtn(it) {
-    return `<button type="button" class="title-btn" data-item="${esc(itemKey(it))}">${esc(it.name)}</button>`;
+    return `<a class="title-btn" href="${esc(itemURL(itemKey(it)))}" data-item="${esc(itemKey(it))}">${esc(it.name)}</a>`;
   }
   function detailsHTML(s) {
     const out = []; let para = [], list = [];
@@ -692,7 +693,7 @@
       }
       const copy = e.target.closest("[data-copy]");
       if (copy) {
-        const url = new URL(ROOT + "item/" + encodeURIComponent(dlg.dataset.item) + "/", location.href).href;
+        const url = new URL(itemURL(dlg.dataset.item), location.href).href;
         copyText(url, () => SI.copied(copy, "Link copied", "Copy link to this item", 2000));
       }
       const step = e.target.closest("[data-step]");
@@ -728,7 +729,24 @@
   });
   document.addEventListener("click", e => {
     const btn = e.target.closest(".title-btn, .thumb-open");
-    if (btn) openItem(btn.dataset.item);
+    if (!btn) return;
+    if (btn.tagName === "A" && !SI.opensPlain(e)) return;
+    e.preventDefault();
+    openItem(btn.dataset.item);
+  });
+  SI.cardMenu(".item, .svc", card => {
+    const link = card.querySelector("a.title-btn");
+    const it = link && byKey(link.dataset.item);
+    if (!it) return null;
+    const key = itemKey(it), have = qtyOf(key);
+    return [
+      { label: "Open " + it.name, run: () => { openItem(key); return { away: true }; } },
+      have
+        ? { label: `Remove from order list (${fmt(have)} in it)`, run: () => { setQty(key, 0); return { done: "Removed from order list" }; } }
+        : { label: "Add one to order list", run: () => { setQty(key, 1); return { done: "Added to order list" }; } },
+      { label: "Copy link to this item", run: b => { copyText(new URL(itemURL(key), location.href).href, () => {}); return { done: "Link copied" }; } },
+      { label: "Open in a new tab", run: () => { window.open(itemURL(key), "_blank", "noopener"); return { away: true }; } }
+    ];
   });
 
   loadConstants().then(() => {

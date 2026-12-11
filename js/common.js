@@ -367,6 +367,64 @@
     [...box.children].forEach(el => { if (!prev.has(cardKey(el))) el.classList.add("entering"); });
   }
 
+  // ---------- Card menu ----------
+  let menuEl = null, menuReturn = null;
+  function closeMenu(refocus) {
+    if (!menuEl) return;
+    menuEl.remove(); menuEl = null;
+    if (refocus && menuReturn) menuReturn.focus();
+    menuReturn = null;
+  }
+  function cardMenu(selector, build) {
+    document.addEventListener("contextmenu", e => {
+      if (e.shiftKey) return;
+      const card = e.target.closest(selector);
+      if (!card || e.target.closest("input, textarea, select")) return;
+      const entries = build(card);
+      if (!entries || !entries.length) return;
+      e.preventDefault();
+      closeMenu();
+      menuReturn = card.querySelector("a, button") || document.activeElement;
+      const m = document.createElement("div");
+      m.className = "ctx"; m.setAttribute("role", "menu");
+      entries.forEach(en => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "ctx-item"; b.setAttribute("role", "menuitem"); b.tabIndex = -1;
+        b.textContent = en.label;
+        b.addEventListener("click", () => {
+          const r = en.run(b);
+          if (r && r.done) { copied(b, r.done); setTimeout(() => closeMenu(true), 700); }
+          else closeMenu(!r || !r.away);
+        });
+        m.appendChild(b);
+      });
+      const hint = document.createElement("p");
+      hint.className = "ctx-hint"; hint.textContent = "Shift + right-click for the browser menu";
+      m.appendChild(hint);
+      document.body.appendChild(m);
+      let x = e.clientX, y = e.clientY;
+      if (!x && !y) { const r = card.getBoundingClientRect(); x = r.left + 16; y = r.top + 16; }
+      const w = m.offsetWidth, h = m.offsetHeight;
+      m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px";
+      m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
+      menuEl = m;
+      m.querySelector(".ctx-item").focus();
+      m.addEventListener("keydown", k => {
+        const its = [...m.querySelectorAll(".ctx-item")], i = its.indexOf(document.activeElement);
+        if (k.key === "ArrowDown") { k.preventDefault(); its[(i + 1) % its.length].focus(); }
+        else if (k.key === "ArrowUp") { k.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
+        else if (k.key === "Home") { k.preventDefault(); its[0].focus(); }
+        else if (k.key === "End") { k.preventDefault(); its[its.length - 1].focus(); }
+        else if (k.key === "Escape" || k.key === "Tab") { k.preventDefault(); closeMenu(true); }
+      });
+    });
+    document.addEventListener("pointerdown", e => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }, true);
+    window.addEventListener("scroll", () => closeMenu(), { passive: true });
+    window.addEventListener("resize", () => closeMenu());
+    window.addEventListener("blur", () => closeMenu());
+  }
+  function opensPlain(e) { return e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey; }
+
   function copyText(text, done) {
     const fallback = () => window.prompt("Copy this:", text);
     if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(() => done && done(), fallback);
@@ -374,5 +432,5 @@
   }
 
   window.SI = { parseCSV, parseNumber, parseBool, C, meta, status, loadConstants, fmt, fmtConst, tex, secId, secLink, esc,
-    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText, copied, flash, keysOf, fadeNew };
+    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText, copied, flash, keysOf, fadeNew, cardMenu, closeMenu, opensPlain };
 })();
