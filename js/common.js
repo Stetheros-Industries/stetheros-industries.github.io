@@ -361,6 +361,12 @@
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
   }
 
+  const cardKey = el => el.id || (el.querySelector("[data-item]") || {dataset: {}}).dataset.item || (el.querySelector("h3") || el).textContent.trim();
+  function keysOf(box) { return new Set([...box.children].map(cardKey)); }
+  function fadeNew(box, prev) {
+    [...box.children].forEach(el => { if (!prev.has(cardKey(el))) el.classList.add("entering"); });
+  }
+
   function copyText(text, done) {
     const fallback = () => window.prompt("Copy this:", text);
     if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(() => done && done(), fallback);
@@ -368,5 +374,5 @@
   }
 
   window.SI = { parseCSV, parseNumber, parseBool, C, meta, status, loadConstants, fmt, fmtConst, tex, secId, secLink, esc,
-    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText, copied, flash };
+    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText, copied, flash, keysOf, fadeNew };
 })();

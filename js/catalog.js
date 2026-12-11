@@ -216,11 +216,12 @@
     if (sc) svcCategory = chipsFor("service", sc, svcCategory, c => { svcCategory = c; renderChips(); renderServices(); });
   }
   function renderGoods() {
+    const prev = SI.keysOf($("#goods-grid"));
     const q = query.trim().toLowerCase();
     const list = sorted(items.filter(i => i.type === "good").filter(i => matches(i, category, q)).filter(i => !(hideOut && i.stock === "out")).filter(i => soldAt(i, atStore)), goodsSort);
     $("#goods-grid").innerHTML = list.length ? list.map(it => goodHTML(it, true)).join("")
       : `<p class="empty-msg">No goods match${q ? ` "${esc(query)}"` : ""}.</p>`;
-    if (listsReady) SI.flash($("#goods-grid"), "refresh");
+    if (listsReady) SI.fadeNew($("#goods-grid"), prev);
     renderBrands();
   }
   function goodHTML(it, withBadge) {
@@ -262,13 +263,14 @@
     }).join("");
   }
   function renderServices() {
+    const prev = SI.keysOf($("#services-list"));
     const all = items.filter(i => i.type === "service");
     const q = svcQuery.trim().toLowerCase();
     const list = sorted(all.filter(i => matches(i, svcCategory, q)).filter(i => !(hideOut && i.stock === "out")).filter(i => soldAt(i, atStore)), svcSort);
     $("#services-list").innerHTML = list.length ? list.map(it => svcHTML(it, true)).join("")
       : all.length ? `<p class="empty-msg">No services match${q ? ` "${esc(svcQuery)}"` : ""}.</p>`
       : `<p class="empty-msg">No services are listed at the moment.</p>`;
-    if (listsReady) SI.flash($("#services-list"), "refresh");
+    if (listsReady) SI.fadeNew($("#services-list"), prev);
   }
   let storeNation = "";
   function renderStoreFilter() {
@@ -290,6 +292,7 @@
     return `<span class="store-coords">${shown}${shown ? `<button type="button" class="copy-coords" data-coords="${esc(n.slice(0, 3).join(" "))}" aria-label="Copy the coordinates of ${esc(it.name)}">Copy</button>` : ""}${map}</span>`;
   }
   function renderStores() {
+    const prev = SI.keysOf($("#stores-list"));
     const list = items.filter(i => i.type === "store" && (!storeNation || i.category.trim() === storeNation));
     $("#stores-list").innerHTML = list.length ? list.map(it => `<li class="store">
         ${thumbHTML(it, "store-img")}
@@ -300,7 +303,7 @@
           ${coordsHTML(it)}
         </div>
       </li>`).join("") : `<li class="empty-msg">Store locations will be listed here.</li>`;
-    if (listsReady) SI.flash($("#stores-list"), "refresh");
+    if (listsReady) SI.fadeNew($("#stores-list"), prev);
     $("#delivery-fee").textContent = "Delivery is charged at a rate quoted by a board member when you place the order.";
   }
 

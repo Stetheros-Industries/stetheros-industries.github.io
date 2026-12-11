@@ -792,7 +792,7 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
   .is-copied .ck path { stroke-dasharray: 16; animation: ck-draw 0.3s ease-out; }
-  .refresh > * { animation: list-in 0.2s ease-out; }
+  .entering { animation: list-in 0.2s ease-out; }
   .job-meta .soon { animation: soon-in 0.6s ease-out; }
 }
 @keyframes ck-draw { from { stroke-dashoffset: 16; } }

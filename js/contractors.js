@@ -93,7 +93,7 @@
       .filter(j => cat === "All" || (cat === NEW ? SI.isNew(j) : catsOf(j).includes(cat)))
       .filter(j => !q || [j.name, j.description, j.category, j.details, (j.locations || []).join(" ")].join(" ").toLowerCase().includes(q))
       .sort((a, b) => (state(a) === "taken") - (state(b) === "taken"));
-    if (shown.length) { list.innerHTML = shown.map(jobHTML).join(""); if (ready) SI.flash(list, "refresh"); return; }
+    if (shown.length) { const prev = SI.keysOf(list); list.innerHTML = shown.map(jobHTML).join(""); if (ready) SI.fadeNew(list, prev); return; }
     list.innerHTML = visible().length
       ? `<p class="muted">No jobs match your search.</p>`
       : `<div class="no-jobs"><p><strong>No contract jobs are open right now.</strong> Join our Discord server and take the @Contractor role to be pinged when a new job is posted.</p></div>`;
