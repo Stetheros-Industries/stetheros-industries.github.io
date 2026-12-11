@@ -658,15 +658,15 @@ body:has(.item-dialog[open]) { overflow: hidden; }
   background: var(--accent); color: var(--accent-ink); font: 700 13px var(--mono); }
 .job-steps b { color: var(--ink); font-weight: 600; }
 .job-list { display: grid; gap: 14px; }
-.job { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+.job { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
   scroll-margin-top: calc(var(--head-h, 64px) + 16px); }
 .job:not(:has(.job-thumb)) { grid-template-columns: minmax(0, 1fr); }
 .job.is-target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .job.is-taken { background: var(--sunken); }
-.job-thumb { grid-column: 2; grid-row: 1; }
+.job-thumb { grid-column: 2; grid-row: 1; margin: -16px -16px -16px 0; min-height: 200px; position: relative; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; }
 .job-main { grid-column: 1; grid-row: 1; }
 .job:not(:has(.job-thumb)) .job-main { grid-column: 1 / -1; }
-.job-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius) - 2px); display: block; background: var(--sunken); }
+.job-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: var(--sunken); }
 .job-main .cat { margin: 0 0 2px; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .job-main h3 { margin: 0 0 4px; font: 700 24px/1.1 var(--display); letter-spacing: 0.01em; }
 .job-main .desc { margin: 0 0 10px; color: var(--muted); max-width: 75ch; }
@@ -690,7 +690,7 @@ body:has(.item-dialog[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .job { grid-template-columns: minmax(0, 1fr); }
   .job-thumb, .job-main { grid-column: 1; grid-row: auto; }
-  .job-thumb img { aspect-ratio: 16 / 9; }
+  .job-thumb { margin: -16px -16px 0; min-height: 0; aspect-ratio: 16 / 9; border-radius: var(--radius) var(--radius) 0 0; }
 }
 .job-main h3 .new-tag, .job-main h3 .taken-tag, .job-main h3 .ex { display: inline-block; vertical-align: 3px; font: 600 11.5px/1.5 var(--body); letter-spacing: 0.04em; padding: 1px 8px; border-radius: 99px; }
 
