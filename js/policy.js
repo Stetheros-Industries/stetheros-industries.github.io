@@ -93,7 +93,7 @@
       const label = el.tagName === "H2" ? el.textContent.trim().split(/\s+/)[0] : el.firstElementChild.textContent.trim().replace(/\s.*$/, "");
       const b = document.createElement("button");
       b.type = "button"; b.className = "clause-link"; b.textContent = "Copy link";
-      b.setAttribute("aria-label", "Copy a link to " + label);
+      b.setAttribute("aria-label", "Copy link to " + label); // starts with the visible words, for voice control
       b.addEventListener("click", () => {
         // §-numbered sections and clauses have their own page at policy/<number>/, which gives
         // the link a preview of that clause in Discord. Other headings link by "#". The version

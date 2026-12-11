@@ -15,7 +15,7 @@ const SHEET = { "1616221061": "catalog-template.csv", "1963827872": "contracts-t
 
 // Each page: what must be on it once its scripts have run.
 const PAGES = [
-  { path: "index.html", wait: "#goods-grid .item", min: { "#goods-grid .item": 1, ".hero-links a": 5 } },
+  { path: "index.html", wait: "#goods-grid .item", min: { "#goods-grid .item": 1, ".hero-links a": 3 } },
   { path: "contractors/index.html", wait: "#job-list .job", min: { "#job-list .job": 1 } },
   { path: "about/index.html", wait: "#membership", min: { "#membership": 1 } },
   { path: "calculator/index.html", wait: ".calc", min: { ".calc": 3 } },

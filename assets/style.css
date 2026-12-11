@@ -160,8 +160,6 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 
-/* ---------- Site navigation ---------- */
-.topnav a.members { border: 1px solid rgba(255,255,255,0.22); font-size: 14px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Home: hero ---------- */
@@ -281,10 +279,11 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
   .brand img { height: 34px; }
   .brand b { font-size: 20px; }
   .brand small { display: none; }
-  .topnav { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; margin-inline: -4px; }
-  .topnav::-webkit-scrollbar { display: none; }
-  .topnav { gap: 2px; }
+  /* The links wrap to a second row on the narrowest phones rather than hide past the edge. */
+  .topnav { width: 100%; gap: 2px; margin-inline: -4px; }
   .topnav a { white-space: nowrap; padding: 5px 7px; font-size: 13.5px; }
+  /* iPhones zoom the whole page when a field's text is under 16px, so fields are 16px here. */
+  input, select, textarea { font-size: 16px !important; }
 }
 
 /* ---------- Branded divisions (policy §3.8) ---------- */

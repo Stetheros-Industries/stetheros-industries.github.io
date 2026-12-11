@@ -1,5 +1,6 @@
 // Announcements: rows of type "notice" on the Catalog tab, shown in a strip under the sticky
-// header so they stay in view while scrolling.
+// header so they stay in view while scrolling. On phones (600px and narrower) the strip sits just
+// below the header instead, so it scrolls away with the page rather than cover the screen.
 //   name         the headline (bold)            description  the text
 //   sale_from, sale_until   the first and last day it shows (both empty: always)
 //   category     the colour: blue (also used when empty), orange, yellow, red, green, teal,
@@ -54,7 +55,17 @@
       && n.saleFrom !== undefined && n.saleUntil !== undefined
       && !(n.saleFrom && now < n.saleFrom) && !(n.saleUntil && now > n.saleUntil));
     let strip = band.querySelector(".notice-strip"), tab = band.querySelector(".notice-tab");
-    if (!strip) { strip = document.createElement("div"); strip.className = "notice-strip"; strip.setAttribute("aria-label", "Notices"); strip.setAttribute("role", "region"); band.appendChild(strip); }
+    if (!strip) {
+      strip = document.querySelector(".notice-strip");
+      if (!strip) {
+        strip = document.createElement("div"); strip.className = "notice-strip"; strip.setAttribute("aria-label", "Notices"); strip.setAttribute("role", "region");
+        // Inside the pinned header on wider screens; just after it on phones.
+        const phone = window.matchMedia("(max-width: 600px)");
+        const place = () => { if (phone.matches) band.after(strip); else band.appendChild(strip); };
+        place();
+        phone.addEventListener("change", place);
+      }
+    }
     if (!tab) {
       tab = document.createElement("button"); tab.type = "button"; tab.className = "notice-tab";
       band.appendChild(tab);
