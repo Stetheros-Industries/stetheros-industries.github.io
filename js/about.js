@@ -27,11 +27,29 @@
     }).join("");
   }
 
+  function face(m) {
+    const img = m.image || "";
+    const src = !img ? "" : /[./]/.test(img) ? imageSrc(img) : `https://mc-heads.net/avatar/${encodeURIComponent(img)}/64`;
+    const initials = m.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    return src ? `<img class="m-face" src="${esc(src)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'m-face m-init',textContent:${esc(JSON.stringify(initials))}}))">`
+      : `<span class="m-face m-init" aria-hidden="true">${esc(initials)}</span>`;
+  }
+  function renderFacts(items) {
+    const host = document.querySelector("#facts");
+    if (!host) return;
+    const n = t => items.filter(i => i.type === t).length;
+    const nations = new Set(items.filter(i => i.type === "store" && i.category).map(i => i.category.trim().toLowerCase())).size;
+    const facts = [["Founded", "2024"], ["Headquarters", "Stetheros, Prunia"], ["Members", n("member")], ["Shops", n("store")],
+      ["Nations with our shops", nations], ["Compact nations", n("nation")]].filter(f => f[1]);
+    host.innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`).join("");
+  }
+
   loadCatalog().then(r => {
     const list = r.items.filter(i => i.type === "member");
     if (ul) ul.innerHTML = list.length
-      ? list.map(m => `<li><span class="m-name">${esc(m.name)}</span>${m.category ? ` <span class="m-role">(${esc(m.category)})</span>` : ""}</li>`).join("")
+      ? list.map(m => `<li>${face(m)}<span><b class="m-name">${esc(m.name)}</b>${m.category ? `<span class="m-role">${esc(m.category)}</span>` : ""}</span></li>`).join("")
       : `<li class="muted">The member list will appear here.</li>`;
+    renderFacts(r.items);
     renderDivisions(r.items);
   }).catch(() => {
     if (ul) ul.innerHTML = `<li class="muted">The member list could not be loaded. Please try again later.</li>`;

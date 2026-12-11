@@ -33,25 +33,47 @@
   .about p { margin: 0 0 12px; max-width: 70ch; }
   .lead { font-size: 17px; }
   .motto { font: italic 500 18px var(--body); color: var(--accent); margin: 0 0 6px; letter-spacing: 0.01em; }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
   .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
   .value { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
   .value h3 { font: 600 20px var(--display); margin: 0 0 6px; letter-spacing: 0.01em; }
   .value p { margin: 0; font-size: 14.5px; color: var(--muted); }
-  .mark { background: #3b3b3b; border-radius: var(--radius); padding: 8px 8px 4px; overflow: hidden; }
+  .mark { max-width: 800px; margin-top: 20px; }
   .mark svg { display: block; width: 100%; height: auto; }
-  .mark text { font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; fill: #eef2f5; }
-  .mark .num { font: 600 26px "IBM Plex Mono", ui-monospace, monospace; fill: #eef2f5; }
-  .mark .lbl { font-size: 30px; font-weight: 600; }
-  .legend { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
-  .legend li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
-  .sw { width: 22px; height: 22px; transform: rotate(45deg); margin: 4px 0 0 3px; border-radius: 2px; }
-  .legend b { display: block; }
-  .legend span { color: var(--muted); font-size: 14.5px; }
-  .members-list { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 16px; }
-  .members-list .m-name { font-weight: 600; }
-  .members-list .m-role { color: var(--muted); }
-  .members-list .muted { color: var(--muted); list-style: none; margin-left: -22px; }
+  .stages { list-style: none; margin: 14px 0 0; padding: 0; display: grid; text-align: center; }
+  .stages li { grid-area: 1 / 1; width: 16%; margin-left: calc(var(--x) - 8%); display: grid; gap: 2px; align-content: start; }
+  .stages .n { font: 600 13px var(--mono); color: var(--muted); }
+  .stages b { font: 600 18px/1.15 var(--display); letter-spacing: 0.01em; }
+  .stages li > span:last-child { font-size: 13.5px; color: var(--muted); text-wrap: balance; }
+  @media (max-width: 600px) {
+    .mark svg { max-width: 360px; }
+    .stages { grid-template-columns: minmax(0, 1fr); gap: 12px; text-align: start; }
+    .stages li { grid-area: auto; width: auto; margin-left: 0; grid-template-columns: 26px minmax(0, 1fr); column-gap: 12px; }
+    .stages li::before { content: ""; grid-row: 1 / span 3; width: 16px; height: 16px; margin: 4px 0 0 4px; transform: rotate(45deg); border-radius: 2px; background: var(--sw); }
+    .stages li > * { grid-column: 2; }
+    .stages .n { display: none; }
+  }
+  .facts { margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 0; border-block: 1px solid var(--line); }
+  .facts div { padding: 12px 24px 12px 0; margin-right: 24px; border-right: 1px solid var(--line); }
+  .facts div:last-child { border-right: 0; }
+  .facts dt { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .facts dd { margin: 2px 0 0; font: 600 22px/1.15 var(--display); letter-spacing: 0.01em; }
+  .members-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .members-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+  .members-list li > span { display: grid; min-width: 0; }
+  .m-face { flex: none; width: 44px; height: 44px; border-radius: 4px; image-rendering: pixelated; background: var(--sunken); }
+  .m-init { display: grid; place-items: center; font: 700 16px var(--mono); color: var(--muted); }
+  .members-list .m-name { font: 600 19px/1.15 var(--display); letter-spacing: 0.01em; overflow-wrap: anywhere; }
+  .members-list .m-role { font-size: 13.5px; color: var(--muted); }
+  .members-list .muted { color: var(--muted); background: none; border: 0; padding: 0; }
+  .work-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; max-width: 75ch; }
+  .work-list li { display: grid; gap: 2px; }
+  .work-list b { font-weight: 600; }
+  .work-list span { color: var(--muted); font-size: 15px; }
+  @media (max-width: 600px) {
+    .facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; padding-block: 12px; }
+    .facts div { padding: 0; margin: 0; border: 0; }
+    .facts dd { font-size: 19px; }
+  }
   .division-list { display: grid; gap: 14px; }
   .division { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; padding: 18px 20px; border-radius: var(--radius);
     background: var(--b-bg); color: #e8ecf6; border: 1px solid #222b45; border-left: 4px solid var(--b-acc); }
@@ -63,7 +85,6 @@
   @media (max-width: 560px) { .division { grid-template-columns: minmax(0, 1fr); } .division img { width: 110px; } }
   .cta { display: flex; flex-wrap: wrap; gap: 10px; }
   .cta .btn { text-decoration: none; }
-  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -78,24 +99,13 @@
   <section>
     <h1 class="page-title">About Stetheros Industries</h1>
     <p class="motto">Scale. Strength. Stetheros.</p>
-    <p class="lead">Stetheros Industries was founded in 2024 by FighterPilot O5 in the city of Stetheros, Prunia. The company takes its name from its home city, where it is still headquartered. From there the company has grown into an industrial producer that trades across borders, selling to customers and working with governments in every nation that will deal fairly with it.</p>
-    <p>The company is run by its members. They mine, refine, manufacture, and build; the company brings their work to market through its shops. Pooling production lets every member sell at a scale none could reach alone, and each member's reward follows what that member actually contributes.</p>
-  </section>
-
-  <section class="two">
-    <div>
-      <h2>Founded in Stetheros, 2024</h2>
-      <p>Our headquarters remain in Stetheros, our core infrastructure and storage are in Prunia, and all company banking is in the Credit. The Prunian government holds the company's Home Charter, the agreement that ties the company to its home nation.</p>
-    </div>
-    <div>
-      <h2>Trading internationally</h2>
-      <p>Our shops and customers span many nations. Any nation can sign the Stetheros Compact, which gives its citizens the same 10% discount Prunians receive and a share of the company's profit pool. In wartime the company takes no side: civilian trade continues to every partner nation.</p>
-    </div>
+    <p class="lead">A member-run industrial company, founded in 2024 by FighterPilot O5 in the city of Stetheros, Prunia. Members mine, refine, manufacture, and build; the company sells their work through its shops to customers in every nation that deals fairly with it.</p>
+    <p>Prunia holds the company's Home Charter, and its infrastructure, storage, and banking are there. Any other nation can sign the Stetheros Compact, which gives its citizens the same 10% discount Prunians receive and a share of the company's profit pool.</p>
+    <dl class="facts" id="facts"></dl>
   </section>
 
   <section>
     <h2>Our members</h2>
-    <p>Stetheros Industries is run by the people who work in it. Our current members:</p>
     <ul class="members-list" id="member-list"><li class="muted">Loading…</li></ul>
   </section>
 
@@ -107,71 +117,52 @@
   <section>
     <h2>What we stand for</h2>
     <div class="values">
-      <div class="value"><h3>We honor our deals</h3><p>An agreement with a customer, a member, or a nation is kept as written. Payments due are paid on time, and a late reimbursement carries a premium the company pays, not the member.</p></div>
-      <div class="value"><h3>Quality you can build on</h3><p>Every good is recorded as it enters company storage and sold under the company's name, so the company stands behind what it sells. Services are paid into escrow and released only when the job is done.</p></div>
-      <div class="value"><h3>Fair to the people who make it</h3><p>Members keep 80% of what their goods earn, share in the company's profit, and can see the ledger, the payments, and the approvals.</p></div>
-      <div class="value"><h3>Steady through hard times</h3><p>Trade continues in war and in peace. Partner nations stay supplied, and goods important in a war never reach the enemy of the nation that made them.</p></div>
+      <div class="value"><h3>We honor our deals</h3><p>Agreements with customers, members, and nations are kept as written, and payments are made on time.</p></div>
+      <div class="value"><h3>Quality you can build on</h3><p>Every good is logged into company storage and sold under the company's name. Services are paid into escrow and released when the job is done.</p></div>
+      <div class="value"><h3>Steady through hard times</h3><p>Trade continues in war and peace. Partner nations stay supplied, and goods that matter in a war never reach the enemy of the nation that made them.</p></div>
     </div>
   </section>
 
   <section>
     <h2>Our mark</h2>
-    <p>The five diamonds in our logo trace the path every product takes, from the ground to the customer. Together they form a hidden arrow pointing right: the production chain moving forward.</p>
+    <p>Our logo shows our production process. Its five diamonds are the stages in order, and each overlaps the next because each feeds the next: raw materials are refined, refined stock is manufactured into parts and machines, those are put to work through services, and the result reaches the customer.</p>
     <div class="mark">
-      <svg viewBox="0 0 1080 660" role="img" aria-labelledby="mark-t mark-d">
-        <title id="mark-t">The five diamonds of the Stetheros logo</title>
-        <desc id="mark-d">Five overlapping diamonds from left to right: light grey for raw materials, orange for refining, teal for manufactured products, dark grey for services, and dark blue for the consumer.</desc>
-        <image href="../assets/diamonds.png" x="0" y="130" width="1080" height="395"/>
-        <g stroke="#eef2f5" stroke-width="2.5" fill="#eef2f5">
-          <line x1="185" y1="95" x2="185" y2="300"/><circle cx="185" cy="306" r="7"/>
-          <line x1="445" y1="575" x2="445" y2="336"/><circle cx="445" cy="330" r="7"/>
-          <line x1="620" y1="95" x2="620" y2="300"/><circle cx="620" cy="306" r="7"/>
-          <line x1="795" y1="575" x2="795" y2="336"/><circle cx="795" cy="330" r="7"/>
-          <line x1="965" y1="95" x2="965" y2="300"/><circle cx="965" cy="306" r="7"/>
-        </g>
-        <g text-anchor="middle">
-          <text class="lbl" x="185" y="72"><tspan class="num">1 </tspan>Raw materials</text>
-          <text class="lbl" x="445" y="602"><tspan class="num">2 </tspan>Refining</text>
-          <text class="lbl" x="620" y="72"><tspan class="num">3 </tspan>Manufacturing</text>
-          <text class="lbl" x="795" y="602"><tspan class="num">4 </tspan>Services</text>
-          <text class="lbl" x="965" y="72"><tspan class="num">5 </tspan>Consumer</text>
-        </g>
+      <svg viewBox="0 0 1080 395" aria-hidden="true">
+        <polygon fill="#000" fill-opacity="0.4" points="898.5,24 1071,196.5 898.5,369 726,196.5"/><polygon fill="#003366" points="888.5,24 1061,196.5 888.5,369 716,196.5"/>
+        <polygon fill="#000" fill-opacity="0.4" points="723.5,24 896,196.5 723.5,369 551,196.5"/><polygon fill="#4a4a4a" points="713.5,24 886,196.5 713.5,369 541,196.5"/>
+        <polygon fill="#000" fill-opacity="0.4" points="547.5,24 720,196.5 547.5,369 375,196.5"/><polygon fill="#008080" points="537.5,24 710,196.5 537.5,369 365,196.5"/>
+        <polygon fill="#000" fill-opacity="0.4" points="372.5,24 545,196.5 372.5,369 200,196.5"/><polygon fill="#d35400" points="362.5,24 535,196.5 362.5,369 190,196.5"/>
+        <polygon fill="#000" fill-opacity="0.4" points="194.5,24 367,196.5 194.5,369 22,196.5"/><polygon fill="#bdc3c7" points="184.5,24 357,196.5 184.5,369 12,196.5"/>
       </svg>
+      <ol class="stages">
+        <li style="--sw:#bdc3c7; --x:17.1%"><span class="n">1</span><b>Raw materials</b><span>Mined ore and farmed crops</span></li>
+        <li style="--sw:#d35400; --x:33.6%"><span class="n">2</span><b>Refining</b><span>Ingots and other processed stock</span></li>
+        <li style="--sw:#008080; --x:49.8%"><span class="n">3</span><b>Manufacturing</b><span>Parts and machines built from it</span></li>
+        <li style="--sw:#4a4a4a; --x:66.1%"><span class="n">4</span><b>Services</b><span>Delivery, building, and other work</span></li>
+        <li style="--sw:#003366; --x:82.3%"><span class="n">5</span><b>The customer</b><span>The player or nation that buys</span></li>
+      </ol>
     </div>
-    <ol class="legend">
-      <li><i class="sw" style="background:#bfc4c8"></i><div><b>Raw materials</b><span>Ore, timber, crops, and stone: what our members gather from the land.</span></div></li>
-      <li><i class="sw" style="background:#d35400"></i><div><b>Refining</b><span>Smelting, pressing, and processing raw materials into usable stock.</span></div></li>
-      <li><i class="sw" style="background:#008080"></i><div><b>Manufactured products</b><span>Components, machines, and finished goods made from refined stock.</span></div></li>
-      <li><i class="sw" style="background:#4a4a4a"></i><div><b>Services</b><span>Delivery, construction, and the work that puts products to use.</span></div></li>
-      <li><i class="sw" style="background:#003366"></i><div><b>The consumer</b><span>The customer at the end of the chain, and the reason for every step before it.</span></div></li>
-    </ol>
-  </section>
-
-  <section id="work-with-us">
-    <h2>Work with us</h2>
-    <p>To place an order, book a service, or ask a question, join our Discord server and message someone with the @Sales role. Want to earn Credits without joining? Take on one of our contract jobs. And if you would like to become a member, read on.</p>
-    <div class="cta"><a class="btn" href="https://discord.gg/qZYwghHq5J" target="_blank" rel="noopener" data-discord>Join our Discord server</a><a class="btn ghost" href="../contractors/index.html">Contract jobs</a></div>
   </section>
 
   <section id="membership" class="join" aria-labelledby="membership-h">
     <div class="join-intro">
       <p class="join-kicker">Membership</p>
       <h2 id="membership-h">Build something bigger with us</h2>
-      <p>Whether you mine, refine, manufacture, build, or provide a service, you can do it as a member of Stetheros Industries. You bring the skill and the production; we bring the shops, the customers, and a team that wants you to succeed.</p>
+      <p>Whether you mine, refine, manufacture, build, or provide a service, you can do it as a member. You bring the production; we bring the shops, the customers, and the team.</p>
     </div>
 
     <div class="join-feature">
       <b>Company infrastructure, storefronts, and logistics</b>
-      <p>Members build on the company's production lines and storage, sell through its storefronts, and move goods on its logistics network. Most of all, you work alongside fellow industrialists and businesspeople who share what they know and build with you.</p>
+      <p>Members build on the company's production lines and storage, sell through its storefronts, move goods on its logistics network, and work alongside people who share what they know.</p>
     </div>
 
     <ul class="member-benefits">
-      <li><b>Equity and dividends</b><span>Contribute an asset, such as a farm or a machine, and earn equity in the company. Part of the company's profit is paid out as dividends: most by equity, and the rest in equal shares among active members. A new member without equity joins the equal shares after two weeks (<a href="../policy/index.html#s6-5">§6.5</a>).</span></li>
-      <li><b>Your assets, your choice</b><span>Keep an asset you build and be paid on everything it produces, or sell it to the company for cash, equity, goods, or any combination of the three. Certain limitations apply: a sale needs the company's approval, and the price is paid in stages (<a href="../policy/index.html#s7-3">§7.3</a>, <a href="../policy/index.html#s7-10">§7.10</a>).</span></li>
-      <li><b>Paid before the sale</b><span>For goods with steady sales that the company is short of, part of your cut is paid the moment you deposit them, so you never wait on a buyer (<a href="../policy/index.html#s4-3">§4.3</a>).</span></li>
-      <li><b>80% of every sale</b><span>You keep 80% of the revenue from your goods. The company handles the shops, the selling, and the logistics, so you can spend your time producing (<a href="../policy/index.html#s4-1">§4.1</a>).</span></li>
-      <li><b>Reimbursed within 7 days</b><span>If you pay for an approved company purchase yourself, the company repays you within 7 days, with a premium if it is ever late (<a href="../policy/index.html#s10-1">§10.1</a>).</span></li>
-      <li><b>A say in the company</b><span>Every member can see the ledger, the payments, and the approvals (<a href="../policy/index.html#s1-7">§1.7</a>). After 8 active weeks, you vote on company decisions: one member, one vote (<a href="../policy/index.html#s9-4">§9.4</a>).</span></li>
+      <li><b>80% of every sale</b><span>You keep 80% of what your goods earn. The company handles the shops, the selling, and the logistics (<a href="../policy/index.html#s4-1">§4.1</a>).</span></li>
+      <li><b>Paid before the sale</b><span>For steady sellers the company is short of, part of your cut is paid when you deposit them, so you never wait on a buyer (<a href="../policy/index.html#s4-3">§4.3</a>).</span></li>
+      <li><b>Equity and dividends</b><span>Contribute an asset, such as a farm or a machine, and earn equity. Dividends are paid mostly by equity, the rest in equal shares among active members, which new members join after two weeks (<a href="../policy/index.html#s6-5">§6.5</a>).</span></li>
+      <li><b>Your assets, your choice</b><span>Keep an asset you build and be paid on what it produces, or sell it to the company for cash, equity, goods, or a mix. A sale needs approval and is paid in stages (<a href="../policy/index.html#s7-3">§7.3</a>, <a href="../policy/index.html#s7-10">§7.10</a>).</span></li>
+      <li><b>Reimbursed within 7 days</b><span>Pay for an approved company purchase yourself and you are repaid within 7 days, with a premium if it is late (<a href="../policy/index.html#s10-1">§10.1</a>).</span></li>
+      <li><b>A say in the company</b><span>Every member can see the ledger, payments, and approvals (<a href="../policy/index.html#s1-7">§1.7</a>). After 8 active weeks you vote on company decisions, one member, one vote (<a href="../policy/index.html#s9-4">§9.4</a>).</span></li>
     </ul>
 
     <div class="join-bottom">
@@ -189,9 +180,17 @@
           <li>Join our Discord server.</li>
           <li>Message the CEO or a board member and tell them what you produce or would like to do.</li>
         </ol>
-        <a class="btn" href="https://discord.gg/qZYwghHq5J" target="_blank" rel="noopener" data-discord>Join our Discord server</a>
       </div>
     </div>
+  </section>
+
+  <section id="work-with-us" class="work">
+    <h2>Work with us</h2>
+    <ul class="work-list">
+      <li><b>Order goods</b><span>Build an order list in the catalog, then post it in the <strong>#orders</strong> forum on our Discord server, or send it in a direct message to someone with the @Sales role.</span></li>
+      <li><b>Book a service or ask a question</b><span>Message someone with the @Sales role on our Discord server.</span></li>
+      <li><b>Earn Credits without joining</b><span>Take on one of our contract jobs.</span></li>    </ul>
+    <div class="cta"><a class="btn" href="https://discord.gg/qZYwghHq5J" target="_blank" rel="noopener" data-discord>Join our Discord server</a><a class="btn ghost" href="../index.html">Catalog</a><a class="btn ghost" href="../contractors/index.html">Contract jobs</a></div>
   </section>
 </main>
 

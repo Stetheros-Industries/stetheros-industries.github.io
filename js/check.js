@@ -119,7 +119,10 @@
         found.push(finding("warn", row, it, `page "${page}" is not one the site knows, so this notice shows nowhere. Use goods, contractors, or both.`));
       const map = get("map");
       if (map && !/^https?:\/\//i.test(map)) found.push(finding("warn", row, it, `map "${map}" is not a web link (it should start with https://), so the map button does not work.`));
-      if (get("image")) pics.push({ file: get("image"), row, it, col: "image" });
+      const mcName = /^member/i.test(type) && get("image") && !/[./]/.test(get("image"));
+      if (mcName && !/^[A-Za-z0-9_]{3,16}$/.test(get("image")))
+        found.push(finding("warn", row, it, `image "${get("image")}" is not a Minecraft username (3 to 16 letters, digits, or underscores), so the member's face does not show.`));
+      if (get("image") && !mcName) pics.push({ file: get("image"), row, it, col: "image" });
       get("gallery").split(/[,\n]+/).map(s => s.trim()).filter(Boolean).forEach(f => pics.push({ file: f, row, it, col: "gallery" }));
     });
     await Promise.all(pics.map(async p => {
