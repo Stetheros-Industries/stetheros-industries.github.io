@@ -34,14 +34,20 @@
   function deadlineHTML(j) {
     if (!(j.deadline instanceof Date)) return "";
     const left = Math.ceil((j.deadline - Date.now()) / DAY);
-    const when = left <= 0 ? "today" : left === 1 ? "1 day left" : `${left} days left`;
-    return `<div><dt>Open until</dt><dd>${esc(fmtDate(j.deadline))} <span class="${left <= 3 ? "soon" : "muted"}">(${when})</span></dd></div>`;
+    const when = left <= 0 ? "closes today" : left === 1 ? "1 day left" : `${left} days left`;
+    return `<li>Open until ${esc(fmtDate(j.deadline))} <span class="${left <= 3 ? "soon" : ""}">(${when})</span></li>`;
   }
 
   function jobHTML(j) {
     const key = keyOf(j), st = state(j);
-    const pay = j.price === null ? "Agreed when you claim it" : `<b>${fmt(j.price, "cr")}</b>${j.unit ? ` ${esc(j.unit)}` : ""}`;
-    const where = j.locations && j.locations.length ? `<div><dt>Where</dt><dd>${esc(j.locations.join(", "))}</dd></div>` : "";
+    const pay = j.price === null
+      ? `<span class="job-pay tbd">Pay agreed when you claim it</span>`
+      : `<span class="job-pay"><b>${fmt(j.price, "cr")}</b>${j.unit ? ` <span class="per">${esc(j.unit)}</span>` : ""}</span>`;
+    const meta = [
+      j.timeAllowed ? `<li>${esc(j.timeAllowed)} to finish</li>` : "",
+      j.locations && j.locations.length ? `<li>${esc(j.locations.join(", "))}</li>` : "",
+      deadlineHTML(j)
+    ].join("");
     const who = j.contact || j.paidBy;
     const contact = who ? `<strong>${esc(who)}</strong>` : `someone with the <strong>@Sales</strong> role`;
     return `<article class="job${st === "taken" ? " is-taken" : ""}" id="job-${esc(key)}">
@@ -49,16 +55,18 @@
       <div class="job-main">
         ${catsOf(j).length ? `<p class="cat">${esc(catsOf(j).join(" · "))}</p>` : ""}
         <h3>${esc(j.name)}${SI.isNew(j) ? ' <span class="new-tag">New</span>' : ""}${st === "taken" ? ' <span class="taken-tag">Taken</span>' : ""}${j.example ? ' <span class="ex">Example</span>' : ""}</h3>
+        ${pay}
+        ${meta ? `<ul class="job-meta">${meta}</ul>` : ""}
         ${j.description ? `<p class="desc">${esc(j.description)}</p>` : ""}
-        <dl class="job-facts"><div><dt>Pay</dt><dd>${pay}</dd></div>${j.timeAllowed ? `<div><dt>Time to finish</dt><dd>${esc(j.timeAllowed)}</dd></div>` : ""}${where}${deadlineHTML(j)}</dl>
-        <p class="job-terms">${j.payment ? `Paid ${esc(j.payment.replace(/^paid\s+/i, ""))}.` : "Paid after the work is checked."}${j.paidBy ? ` This job is paid by ${esc(j.paidBy)}, not by the company.` : ""} <a href="../policy/index.html#s8-6">Terms (§8.6)</a></p>
         ${j.details ? `<details class="job-details"><summary>Requirements and details</summary>${detailsHTML(j.details)}</details>` : ""}
+        <p class="job-claim">${st === "taken"
+          ? `Someone is working on this job. Message ${contact} on Discord if you would like to be next.`
+          : `To claim it, message ${contact} on Discord.`}
+          ${j.payment ? `Paid ${esc(j.payment.replace(/^paid\s+/i, ""))}.` : "Paid after the work is checked."}${j.paidBy ? ` This job is paid by ${esc(j.paidBy)}, not by the company.` : ""}
+          <a href="../policy/index.html#s8-6">Terms (§8.6)</a></p>
         <div class="job-actions">
-          ${st === "taken"
-            ? `<p class="job-claim">Someone is working on this job. Message ${contact} on Discord if you would like to be next.</p>`
-            : `<p class="job-claim">To claim it, message ${contact} on Discord.</p>`}
-          <a class="btn" href="${esc(DISCORD)}" target="_blank" rel="noopener" data-discord data-job="${esc(key)}">Open Discord</a>
-          <button type="button" class="btn ghost" data-copy-job="${esc(key)}">Copy link</button>
+          <a class="btn${st === "taken" ? " ghost" : ""}" href="${esc(DISCORD)}" target="_blank" rel="noopener" data-discord data-job="${esc(key)}">${st === "taken" ? "Open Discord" : "Claim on Discord"}</a>
+          <button type="button" class="linkish" data-copy-job="${esc(key)}">Copy link to this job</button>
         </div>
       </div>
     </article>`;
@@ -101,7 +109,7 @@
     const c = e.target.closest("[data-copy-job]");
     if (c) {
       const url = new URL(encodeURIComponent(c.dataset.copyJob) + "/", location.href.split("#")[0].replace(/[^/]*$/, "")).href;
-      SI.copyText(url, () => { c.textContent = "Link copied"; setTimeout(() => { c.textContent = "Copy link"; }, 1800); });
+      SI.copyText(url, () => { c.textContent = "Link copied"; setTimeout(() => { c.textContent = "Copy link to this job"; }, 1800); });
     }
     const d = e.target.closest("[data-job]");
     if (d && window.siTrack) window.siTrack("job-" + d.dataset.job, "Contract job: claim clicked");
