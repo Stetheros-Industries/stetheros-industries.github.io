@@ -36,7 +36,7 @@
   }
   function catLine(it) { return esc(catsOf(it).join(" · ")); }
 
-  let items = [], category = "All", query = "", discount = 0, discChoice = "none";
+  let items = [], category = "All", query = "", discount = 0, discChoice = "none", listsReady = false;
   try { discChoice = localStorage.getItem("si-disc") || "none"; } catch (e) { /* storage blocked */ }
 
   // ---------- discount ----------
@@ -220,6 +220,7 @@
     const list = sorted(items.filter(i => i.type === "good").filter(i => matches(i, category, q)).filter(i => !(hideOut && i.stock === "out")).filter(i => soldAt(i, atStore)), goodsSort);
     $("#goods-grid").innerHTML = list.length ? list.map(it => goodHTML(it, true)).join("")
       : `<p class="empty-msg">No goods match${q ? ` "${esc(query)}"` : ""}.</p>`;
+    if (listsReady) SI.flash($("#goods-grid"), "refresh");
     renderBrands();
   }
   function goodHTML(it, withBadge) {
@@ -267,6 +268,7 @@
     $("#services-list").innerHTML = list.length ? list.map(it => svcHTML(it, true)).join("")
       : all.length ? `<p class="empty-msg">No services match${q ? ` "${esc(svcQuery)}"` : ""}.</p>`
       : `<p class="empty-msg">No services are listed at the moment.</p>`;
+    if (listsReady) SI.flash($("#services-list"), "refresh");
   }
   let storeNation = "";
   function renderStoreFilter() {
@@ -298,6 +300,7 @@
           ${coordsHTML(it)}
         </div>
       </li>`).join("") : `<li class="empty-msg">Store locations will be listed here.</li>`;
+    if (listsReady) SI.flash($("#stores-list"), "refresh");
     $("#delivery-fee").textContent = "Delivery is charged at a rate quoted by a board member when you place the order.";
   }
 
@@ -332,7 +335,7 @@
   document.addEventListener("click", e => {
     const b = e.target.closest(".copy-coords");
     if (!b) return;
-    copyText(b.dataset.coords, () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1600); });
+    copyText(b.dataset.coords, () => SI.copied(b, "Copied", "Copy", 1600));
   });
 
 
@@ -544,8 +547,8 @@
       if (c) {
         const missing = !orderMeta.where;
         copyText(orderText(), () => {
-          c.textContent = "Copy again";
-          c.classList.add("ghost");
+          SI.copied(c, "Copied");
+          setTimeout(() => { if (c.isConnected && c.classList.contains("is-copied")) { c.textContent = "Copy again"; c.classList.add("ghost"); } }, 1200);
           od.querySelector("[data-discord]").classList.remove("ghost");
           $("#ol-copied").textContent = `Copied${missing ? ", without a pickup or delivery choice" : ""}. Now paste it in Discord: a new post in ${ORDERS_CHANNEL}, or a direct message to someone with the @Sales role.`;
         });
@@ -579,7 +582,7 @@
       const cp = od.querySelector("[data-copy-order]");
       if (cp && $("#ol-copied").textContent) {
         $("#ol-copied").textContent = "";
-        cp.textContent = "Copy order"; cp.classList.remove("ghost");
+        cp.textContent = "Copy order"; cp.classList.remove("ghost", "is-copied");
         od.querySelector("[data-discord]").classList.add("ghost");
       }
     });
@@ -687,7 +690,7 @@
       const copy = e.target.closest("[data-copy]");
       if (copy) {
         const url = new URL(ROOT + "item/" + encodeURIComponent(dlg.dataset.item) + "/", location.href).href;
-        copyText(url, () => { copy.textContent = "Link copied"; setTimeout(() => { copy.textContent = "Copy link to this item"; }, 2000); });
+        copyText(url, () => SI.copied(copy, "Link copied", "Copy link to this item", 2000));
       }
       const step = e.target.closest("[data-step]");
       if (step) {
@@ -741,11 +744,12 @@
     if (SI.showNotices) SI.showNotices(items, "goods");
     renderTools(); renderToggles();
     renderChips(); renderGoods(); renderServices(); renderStoreFilter(); renderStores();
+    listsReady = true;
     loadOrder(); renderOrderFab();
     if (location.hash.startsWith("#item-")) openItem(decodeURIComponent(location.hash.slice(6)));
     else if (location.hash.length > 1) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) requestAnimationFrame(() => target.scrollIntoView());
+      if (target) requestAnimationFrame(() => { target.scrollIntoView(); SI.flash(target, "jumped"); });
     }
   }).catch(e => {
     $("#goods-grid").innerHTML = `<p class="empty-msg">The catalog could not be loaded (${esc(e.message)}). Please try again later.</p>`;

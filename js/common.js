@@ -349,6 +349,18 @@
     return true;
   }
 
+  const CHECK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  function copied(btn, label, reset, ms) {
+    clearTimeout(btn._ck);
+    btn.innerHTML = CHECK + esc(label);
+    btn.classList.remove("is-copied"); void btn.offsetWidth; btn.classList.add("is-copied");
+    if (reset != null) btn._ck = setTimeout(() => { btn.textContent = reset; btn.classList.remove("is-copied"); }, ms || 1800);
+  }
+  function flash(el, cls) {
+    cls = cls || "flash";
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  }
+
   function copyText(text, done) {
     const fallback = () => window.prompt("Copy this:", text);
     if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(() => done && done(), fallback);
@@ -356,5 +368,5 @@
   }
 
   window.SI = { parseCSV, parseNumber, parseBool, C, meta, status, loadConstants, fmt, fmtConst, tex, secId, secLink, esc,
-    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText };
+    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText, copied, flash };
 })();

@@ -6,7 +6,7 @@
   const list = $("#job-list"), chipsHost = $("#chips-jobs"), status = $("#jobs-status");
   const DISCORD = window.DISCORD_URL || "https://discord.gg/qZYwghHq5J";
   const DAY = 86400000;
-  let jobs = [], cat = "All", query = "";
+  let jobs = [], cat = "All", query = "", ready = false;
 
   const catsOf = j => String(j.category || "").split(/[,;]/).map(s => s.trim()).filter(Boolean);
   const keyOf = j => String(j.id || j.name).replace(/[^A-Za-z0-9_-]+/g, "-");
@@ -93,7 +93,7 @@
       .filter(j => cat === "All" || (cat === NEW ? SI.isNew(j) : catsOf(j).includes(cat)))
       .filter(j => !q || [j.name, j.description, j.category, j.details, (j.locations || []).join(" ")].join(" ").toLowerCase().includes(q))
       .sort((a, b) => (state(a) === "taken") - (state(b) === "taken"));
-    if (shown.length) { list.innerHTML = shown.map(jobHTML).join(""); return; }
+    if (shown.length) { list.innerHTML = shown.map(jobHTML).join(""); if (ready) SI.flash(list, "refresh"); return; }
     list.innerHTML = visible().length
       ? `<p class="muted">No jobs match your search.</p>`
       : `<div class="no-jobs"><p><strong>No contract jobs are open right now.</strong> Join our Discord server and take the @Contractor role to be pinged when a new job is posted.</p></div>`;
@@ -109,7 +109,7 @@
     const c = e.target.closest("[data-copy-job]");
     if (c) {
       const url = new URL(encodeURIComponent(c.dataset.copyJob) + "/", location.href.split("#")[0].replace(/[^/]*$/, "")).href;
-      SI.copyText(url, () => { c.textContent = "Link copied"; setTimeout(() => { c.textContent = "Copy link to this job"; }, 1800); });
+      SI.copyText(url, () => SI.copied(c, "Link copied", "Copy link to this job"));
     }
     const d = e.target.closest("[data-job]");
     if (d && window.siTrack) window.siTrack("job-" + d.dataset.job, "Contract job: claim clicked");
@@ -119,7 +119,7 @@
   loadContracts().then(r => {
     jobs = r.items;
     if (r.example) { status.hidden = false; status.textContent = "Showing example jobs: the company sheet is not connected yet."; }
-    renderChips(); render(); focusHash();
+    renderChips(); render(); focusHash(); ready = true;
     window.addEventListener("hashchange", focusHash);
     if (SI.showNotices) SI.loadCatalog().then(c => SI.showNotices(c.items, "contractors")).catch(() => {});
   }).catch(() => {

@@ -90,7 +90,7 @@
         const url = m ? new URL(m[1].replace("-", ".") + "/" + q, location.href.split(/[?#]/)[0].replace(/[^/]*$/, "")).href
           : location.href.split(/[?#]/)[0] + q + "#" + el.id;
         history.replaceState(null, "", location.pathname + q + "#" + el.id);
-        SI.copyText(url, () => { b.textContent = "Link copied"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy link"; b.classList.remove("done"); }, 1800); });
+        SI.copyText(url, () => { b.classList.add("done"); SI.copied(b, "Link copied", "Copy link"); setTimeout(() => b.classList.remove("done"), 1800); });
       });
       if (el.tagName === "H2") el.appendChild(b); else el.firstElementChild.after(b);
     });
