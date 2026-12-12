@@ -747,7 +747,7 @@
       entries: [
         { icon: "open", label: "Open item", run: () => { openItem(key); return { away: true }; } },
         ...(have ? [{ icon: "remove", label: "Remove from order list", run: () => { setQty(key, 0); return { done: "Removed" }; } }] : []),
-        { icon: "link", label: "Copy link", run: () => { copyText(new URL(itemURL(key), location.href).href, () => {}); return { done: "Link copied" }; } },
+        { icon: "link", label: "Copy link", run: () => { copyText(new URL(itemURL(key), location.href).href, () => {}); return { done: "Link copied", stay: true }; } },
         { icon: "tab", label: "Open in a new tab", run: () => { window.open(itemURL(key), "_blank", "noopener"); return { away: true }; } }
       ]
     };

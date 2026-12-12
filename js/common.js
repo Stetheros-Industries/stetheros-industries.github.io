@@ -411,7 +411,12 @@
         b.innerHTML = icon(en.icon) + `<span>${esc(en.label)}</span>`;
         b.addEventListener("click", () => {
           const r = en.run(b);
-          if (r && r.done) { copied(b, r.done); setTimeout(() => closeMenu(true), 700); }
+          if (r && r.done && r.stay) {
+            const html = b.innerHTML;
+            copied(b, r.done);
+            clearTimeout(b._back); b._back = setTimeout(() => { b.innerHTML = html; b.classList.remove("is-copied"); }, 1800);
+          }
+          else if (r && r.done) { copied(b, r.done); setTimeout(() => closeMenu(true), 700); }
           else closeMenu(!r || !r.away);
         });
         list.appendChild(b);

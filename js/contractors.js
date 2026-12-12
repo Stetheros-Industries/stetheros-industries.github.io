@@ -114,7 +114,7 @@
       sub: pay ? pay.textContent.trim() : "",
       entries: [
         { icon: "chat", label: card.classList.contains("is-taken") ? "Open Discord" : "Claim on Discord", run: () => { claim.click(); return { away: true }; } },
-        { icon: "link", label: "Copy link", run: () => { SI.copyText(jobURL(key), () => {}); return { done: "Link copied" }; } },
+        { icon: "link", label: "Copy link", run: () => { SI.copyText(jobURL(key), () => {}); return { done: "Link copied", stay: true }; } },
         { icon: "tab", label: "Open in a new tab", run: () => { window.open(jobURL(key), "_blank", "noopener"); return { away: true }; } }
       ]
     };
