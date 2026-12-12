@@ -161,10 +161,12 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 
 /* ---------- Home: section bar (Goods, Services, Stores) ---------- */
 .jumpbar { background: var(--paper); border-bottom: 1px solid var(--line); }
-.jump-links { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 6px; }
+.jump-links { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 6px; position: relative; }
+.jump-ind { position: absolute; left: 0; top: 0; height: 2px; background: var(--accent); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .jump-ind.ready { transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1), width 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s; } }
 .jump-links a { color: var(--muted); text-decoration: none; font: 600 14px var(--body); padding: 7px 12px; border-radius: var(--radius); }
 @media (hover: hover) { .jump-links a:hover { color: var(--ink); background: var(--surface); } }
-.jump-links a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: var(--radius) var(--radius) 0 0; }
+.jump-links a[aria-current] { color: var(--ink); border-radius: var(--radius) var(--radius) 0 0; }
 @media (min-width: 601px) { .jumpbar { position: sticky; top: var(--head-h); z-index: 45; } }
 
 /* ---------- Home: notices and discount ---------- */
@@ -214,7 +216,8 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 .desc { margin: 0; font-size: 14px; color: var(--muted); }
 .price { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .price .list { font: 600 18px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
-.price .list.struck { font-size: 14px; color: var(--muted); text-decoration: line-through; }
+.price .list.struck { font-size: 14px; color: var(--muted); text-decoration: none; position: relative; }
+.price .list.struck::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 1.5px; background: currentColor; transform-origin: left center; }
 .price .unit { font-size: 13px; color: var(--muted); }
 .price .disc { flex-basis: 100%; font: 600 18px var(--mono); color: var(--accent); }
 .price .disc small { font: 500 12.5px var(--body); color: var(--muted); }
@@ -818,10 +821,17 @@ body:has(.item-dialog[open]) { overflow: hidden; }
   .btn { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
   .is-copied .ck path { stroke-dasharray: 16; animation: ck-draw 0.3s ease-out; }
   .entering { animation: list-in 0.2s ease-out; }
+  .anim-strike .list.struck::after { animation: strike 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .anim-strike .disc, .anim-change .disc, .anim-unstrike .list { animation: price-in 0.3s ease-out; }
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height 0.25s cubic-bezier(0.2, 0, 0, 1), content-visibility 0.25s allow-discrete; }
+  details[open]::details-content { height: auto; }
   .job-meta .soon { animation: soon-in 0.6s ease-out; }
 }
 @keyframes ck-draw { from { stroke-dashoffset: 16; } }
 @keyframes list-in { from { opacity: 0; } }
+@keyframes strike { from { transform: scaleX(0); } }
+@keyframes price-in { from { opacity: 0; transform: translateY(5px); } }
 @keyframes soon-in { from { color: var(--muted); } }
 
 .order-fab b.bump { animation: fab-bump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
