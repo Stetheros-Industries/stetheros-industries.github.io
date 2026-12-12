@@ -46,7 +46,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .topnav a[aria-current="page"] { background: rgba(255,255,255,0.12); }
 .topnav a:hover { background: rgba(255,255,255,0.08); }
 
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-block: 18px 6px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
 .seg button { font: 600 14px var(--body); border: 0; background: transparent; color: var(--muted); padding: 8px 16px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -54,8 +53,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .const-status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
 .const-status.tone-good .dot { background: var(--good); }
 .const-status.tone-warn .dot { background: var(--warn); }
-.mode-note { color: var(--muted); font-size: 14px; margin: 0 0 8px; max-width: 70ch; }
-.use-notice { margin: 0 0 8px; max-width: 80ch; font-size: 13.5px; color: var(--muted); padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.calc-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 6px; }
+.calc-head h1 { margin: 0; }
+.const-panel { margin-block: 16px 10px; }
+details.const-panel > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; font-weight: 400; }
+.const-panel > summary::marker { content: ""; }
+.const-panel > summary::-webkit-details-marker { display: none; }
+.const-more { font-weight: 600; font-size: 14px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.const-more::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.const-panel[open] .const-more::after { transform: translateY(1px) rotate(-135deg); }
+.const-notes { color: var(--warn); font-weight: 600; }
+.calc-notes { display: grid; gap: 4px; margin: 0 0 18px; max-width: 95ch; font-size: 13.5px; color: var(--muted); }
+.calc-notes p { margin: 0; }
+.mode-note { font-size: 14px; }
 .linkish { font: inherit; color: var(--steel); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 
 details.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-block: 10px 20px; }

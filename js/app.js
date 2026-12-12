@@ -20,9 +20,7 @@
     const tone = status.warnings.length ? (status.source === "sheet" ? "warn" : "neutral") : "good";
     s.className = "const-status tone-" + tone;
     s.innerHTML = `<span class="dot" aria-hidden="true"></span><span>${src}</span>` +
-      (status.warnings.length ? ` <button type="button" class="linkish" id="show-const">${status.warnings.length} note${status.warnings.length > 1 ? "s" : ""}</button>` : "");
-    const b = $("#show-const");
-    if (b) b.addEventListener("click", () => { $("#constants").open = true; $("#constants").scrollIntoView({ behavior: "smooth" }); });
+      (status.warnings.length ? ` <span class="const-notes">${status.warnings.length} note${status.warnings.length > 1 ? "s" : ""}</span>` : "");
 
     $("#const-warnings").innerHTML = status.warnings.map(w => `<li>${esc(w)}</li>`).join("");
     $("#const-table tbody").innerHTML = CONSTANT_SPEC.map(sp =>

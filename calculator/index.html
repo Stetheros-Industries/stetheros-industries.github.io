@@ -37,23 +37,20 @@
 </header>
 
 <main class="wrap">
-  <section class="page-intro">
-    <h1>Calculator</h1>
+  <section class="page-intro calc-head">
+    <div class="calc-title">
+      <h1>Calculator</h1>
+      <div class="seg" role="group" aria-label="Mode">
+        <button type="button" data-mode="member" aria-pressed="true">Member</button>
+        <button type="button" data-mode="board" aria-pressed="false">Board</button>
+        <button type="button" data-mode="government" aria-pressed="false">Government</button>
+      </div>
+    </div>
     <p>This page is a working tool for Stetheros Industries members, the board, and officials of partner nations, for checking payouts, approvals, and the terms of the company's agreements. Customers don't need anything here: to see goods, services, and prices, go to the <a href="../index.html">catalog</a>.</p>
   </section>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="Mode">
-      <button type="button" data-mode="member" aria-pressed="true">Member</button>
-      <button type="button" data-mode="board" aria-pressed="false">Board</button>
-      <button type="button" data-mode="government" aria-pressed="false">Government</button>
-    </div>
-    <div id="const-status" class="const-status"><span class="dot" aria-hidden="true"></span><span>Loading constants…</span></div>
-  </div>
-  <p class="mode-note" id="mode-note"></p>
-  <p class="use-notice" id="use-notice"><strong>Permitted use.</strong> This calculator belongs to Stetheros Industries. It is provided only to the company's members and board, and to officials of nations with an agreement with the company, as a reference when working with Stetheros Industries. No one else may use it, for personal use or any other purpose. Results are estimates; the policy document governs.</p>
 
-  <details class="panel" id="constants">
-    <summary>Constants in use</summary>
+  <details class="panel const-panel" id="constants">
+    <summary><span id="const-status" class="const-status"><span class="dot" aria-hidden="true"></span><span>Loading constants…</span></span><span class="const-more">Constants in use</span></summary>
     <div class="panel-body">
       <p>The CEO and board keep these values in the company constants sheet. Every calculator reads them from there, so a change in the sheet applies here for everyone. If the policy document and this page ever differ, the document governs.</p>
       <ul id="const-warnings"></ul>
@@ -62,6 +59,10 @@
       </div>
     </div>
   </details>
+  <div class="calc-notes">
+    <p class="mode-note" id="mode-note"></p>
+    <p class="use-notice" id="use-notice"><strong>Permitted use.</strong> This calculator belongs to Stetheros Industries. It is provided only to the company's members and board, and to officials of nations with an agreement with the company, as a reference when working with Stetheros Industries. No one else may use it, for personal use or any other purpose. Results are estimates; the policy document governs.</p>
+  </div>
 
   <div class="main">
     <aside class="side">
