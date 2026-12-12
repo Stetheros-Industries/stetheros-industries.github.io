@@ -128,7 +128,12 @@
   function scrollToHash() {
     if (!location.hash) return;
     const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (t) { mark(t); t.scrollIntoView(); }
+    if (t) { mark(t); t.scrollIntoView(); return; }
+    const c = location.hash.match(/^#s(\d+)(?:-(\d+))?$/);
+    if (c) {
+      jumpMsg.hidden = false;
+      jumpMsg.textContent = `Section ${c[1]}${c[2] ? "." + c[2] : ""} is not in this version of the document. Clause numbers may have changed; use the section list or Go to §.`;
+    }
   }
   function mark(el) {
     document.querySelectorAll(".doc .is-jump").forEach(x => x.classList.remove("is-jump"));

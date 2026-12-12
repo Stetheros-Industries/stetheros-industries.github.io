@@ -104,6 +104,11 @@
     const el = m && document.getElementById("job-" + decodeURIComponent(m[1]));
     document.querySelectorAll(".job.is-target").forEach(x => x.classList.remove("is-target"));
     if (el) { void el.offsetWidth; el.classList.add("is-target"); el.scrollIntoView({ block: "start" }); }
+    else if (m) {
+      status.hidden = false;
+      status.textContent = (status.textContent ? status.textContent + " " : "") + "The job in that link has closed or been filled. The open jobs are listed below.";
+      history.replaceState(null, "", location.pathname + location.search);
+    }
   }
   const jobURL = key => new URL(encodeURIComponent(key) + "/", location.href.split("#")[0].replace(/[^/]*$/, "")).href;
   SI.cardMenu(".job:not(.skel)", card => {

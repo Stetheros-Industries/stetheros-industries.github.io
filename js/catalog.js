@@ -750,9 +750,14 @@
       if (location.hash.startsWith("#item-")) history.replaceState(null, "", location.pathname + location.search);
     });
   }
-  window.addEventListener("hashchange", () => {
-    if (location.hash.startsWith("#item-")) openItem(decodeURIComponent(location.hash.slice(6)));
-  });
+  function openHashItem() {
+    if (openItem(decodeURIComponent(location.hash.slice(6)))) return;
+    const s = $("#cat-status");
+    s.hidden = false;
+    s.textContent = (s.textContent ? s.textContent + " " : "") + "The item in that link is no longer in the catalog. It may have been renamed or removed.";
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#item-")) openHashItem(); });
   document.addEventListener("click", e => {
     const btn = e.target.closest(".title-btn, .thumb-open");
     if (!btn) return;
@@ -801,7 +806,7 @@
     if (freshTop) window.scrollTo(0, 0);
     if (SI.markSections) SI.markSections();
     loadOrder(); renderOrderFab();
-    if (location.hash.startsWith("#item-")) openItem(decodeURIComponent(location.hash.slice(6)));
+    if (location.hash.startsWith("#item-")) openHashItem();
     else if (location.hash.length > 1) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (target) requestAnimationFrame(() => { target.scrollIntoView(); SI.flash(target, "jumped"); });
