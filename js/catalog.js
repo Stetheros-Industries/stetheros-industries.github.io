@@ -370,6 +370,15 @@
     const od = $("#order-dialog");
     if (od && od.open) renderOrder();
   }
+  const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  const freshTop = !!(nav && nav.type === "reload");
+  if (freshTop) {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("load", () => setTimeout(() => { if ("scrollRestoration" in history) history.scrollRestoration = "auto"; }, 500));
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    window.scrollTo(0, 0);
+    window.addEventListener("load", () => window.scrollTo(0, 0));
+  }
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function removeRow(tr) {
     const k = tr.dataset.k, od = $("#order-dialog");
@@ -789,6 +798,7 @@
     renderTools(); renderToggles();
     renderChips(); renderGoods(); renderServices(); renderStoreFilter(); renderStores();
     listsReady = true;
+    if (freshTop) window.scrollTo(0, 0);
     if (SI.markSections) SI.markSections();
     loadOrder(); renderOrderFab();
     if (location.hash.startsWith("#item-")) openItem(decodeURIComponent(location.hash.slice(6)));
@@ -847,7 +857,6 @@
       lockTo = a; settling = true; mark();
       clearTimeout(lockTimer); lockTimer = setTimeout(settled, 3000);
       sec.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
-      history.replaceState(null, "", a.hash);
     });
     SI.markSections = mark;
     window.addEventListener("scrollend", () => { if (settling) settled(); });
