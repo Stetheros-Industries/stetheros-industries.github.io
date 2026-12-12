@@ -776,6 +776,8 @@
   }).then(r => {
     items = r.items;
     buildBrands();
+    const divTab = document.querySelector("[data-divisions]");
+    if (divTab) divTab.hidden = !Object.keys(brands).length;
     renderCompactList();
     if (r.updated) $("#cat-updated").textContent = `Last updated ${r.updated}.`;
     if (r.example) {
@@ -787,6 +789,7 @@
     renderTools(); renderToggles();
     renderChips(); renderGoods(); renderServices(); renderStoreFilter(); renderStores();
     listsReady = true;
+    if (SI.markSections) SI.markSections();
     loadOrder(); renderOrderFab();
     if (location.hash.startsWith("#item-")) openItem(decodeURIComponent(location.hash.slice(6)));
     else if (location.hash.length > 1) {
@@ -799,7 +802,7 @@
     $("#stores-list").innerHTML = "";
   });
 
-  // ---------- section bar (Goods, Services, Stores) ----------
+  // ---------- section bar (Goods, Services, Divisions, Stores) ----------
   (function sectionBar() {
     const bar = $(".jumpbar");
     if (!bar) return;
@@ -808,12 +811,12 @@
     size();
     if (window.ResizeObserver) new ResizeObserver(size).observe(bar);
     window.addEventListener("resize", size);
-    const links = [...bar.querySelectorAll('a[href^="#"]')];
+    const links = () => [...bar.querySelectorAll('a[href^="#"]:not([hidden])')];
     const box = bar.querySelector(".jump-links");
     const ind = document.createElement("span");
     ind.className = "jump-ind"; ind.setAttribute("aria-hidden", "true");
     box.appendChild(ind);
-    let lockTo = null, lockTimer = 0;
+    let lockTo = null, lockTimer = 0, settling = false;
     const place = a => {
       if (!a) { ind.style.opacity = "0"; return; }
       ind.style.opacity = "1";
@@ -823,28 +826,35 @@
     const mark = () => {
       const line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + 1;
       let current = null;
-      for (const a of links) {
+      const all = links();
+      for (const a of all) {
         const sec = document.getElementById(a.hash.slice(1));
         if (sec && sec.getBoundingClientRect().top - (parseFloat(getComputedStyle(sec).scrollMarginTop) || 0) <= line) current = a;
       }
+      if (all.length && root.scrollHeight - innerHeight - scrollY < 4 && scrollY > 0) current = all[all.length - 1];
       if (lockTo) current = lockTo;
-      links.forEach(a => { if (a === current) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+      bar.querySelectorAll('a[href^="#"]').forEach(a => { if (a === current) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
       place(current);
     };
-    const unlock = () => { if (!lockTo) return; lockTo = null; clearTimeout(lockTimer); mark(); };
-    links.forEach(a => a.addEventListener("click", e => {
+    const unlock = () => { if (!lockTo) return; lockTo = null; settling = false; clearTimeout(lockTimer); mark(); };
+    const settled = () => { settling = false; clearTimeout(lockTimer); };
+    bar.addEventListener("click", e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
       const sec = document.getElementById(a.hash.slice(1));
       if (!sec || !SI.opensPlain(e)) return;
       e.preventDefault();
-      lockTo = a; mark();
-      clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 3000);
+      lockTo = a; settling = true; mark();
+      clearTimeout(lockTimer); lockTimer = setTimeout(settled, 3000);
       sec.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
       history.replaceState(null, "", a.hash);
-    }));
-    window.addEventListener("scrollend", unlock);
+    });
+    SI.markSections = mark;
+    window.addEventListener("scrollend", () => { if (settling) settled(); });
     window.addEventListener("wheel", unlock, { passive: true });
     window.addEventListener("touchstart", unlock, { passive: true });
-    window.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("keydown", e => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) unlock(); });
+    window.addEventListener("scroll", () => { if (lockTo && !settling) unlock(); else mark(); }, { passive: true });
     window.addEventListener("resize", mark);
     mark();
     requestAnimationFrame(() => ind.classList.add("ready"));

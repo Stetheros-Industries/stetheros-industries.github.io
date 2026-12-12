@@ -4,7 +4,7 @@
   const band = document.querySelector(".band");
   if (!band) return;
   const root = document.documentElement;
-  function size() { root.style.setProperty("--head-h", band.offsetHeight + "px"); }
+  function size() { root.style.setProperty("--head-h", Math.floor(band.getBoundingClientRect().height) + "px"); }
   function shade() { band.classList.toggle("scrolled", window.scrollY > 4); }
   size(); shade();
   if (window.ResizeObserver) new ResizeObserver(size).observe(band);
