@@ -108,12 +108,16 @@
   const jobURL = key => new URL(encodeURIComponent(key) + "/", location.href.split("#")[0].replace(/[^/]*$/, "")).href;
   SI.cardMenu(".job:not(.skel)", card => {
     const key = card.id.replace(/^job-/, "");
-    const claim = card.querySelector("[data-job]");
-    return [
-      { label: "Copy link to this job", run: () => { SI.copyText(jobURL(key), () => {}); return { done: "Link copied" }; } },
-      { label: card.classList.contains("is-taken") ? "Open Discord" : "Claim on Discord", run: () => { claim.click(); return { away: true }; } },
-      { label: "Open in a new tab", run: () => { window.open(jobURL(key), "_blank", "noopener"); return { away: true }; } }
-    ];
+    const claim = card.querySelector("[data-job]"), pay = card.querySelector(".job-pay");
+    return {
+      title: card.querySelector(".job-link").textContent,
+      sub: pay ? pay.textContent.trim() : "",
+      entries: [
+        { icon: "chat", label: card.classList.contains("is-taken") ? "Open Discord" : "Claim on Discord", run: () => { claim.click(); return { away: true }; } },
+        { icon: "link", label: "Copy link", run: () => { SI.copyText(jobURL(key), () => {}); return { done: "Link copied" }; } },
+        { icon: "tab", label: "Open in a new tab", run: () => { window.open(jobURL(key), "_blank", "noopener"); return { away: true }; } }
+      ]
+    };
   });
   document.addEventListener("click", e => {
     const o = e.target.closest("[data-open-job]");

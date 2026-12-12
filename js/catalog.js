@@ -738,15 +738,19 @@
     const link = card.querySelector("a.title-btn");
     const it = link && byKey(link.dataset.item);
     if (!it) return null;
-    const key = itemKey(it), have = qtyOf(key);
-    return [
-      { label: "Open " + it.name, run: () => { openItem(key); return { away: true }; } },
-      have
-        ? { label: `Remove from order list (${fmt(have)} in it)`, run: () => { setQty(key, 0); return { done: "Removed from order list" }; } }
-        : { label: "Add one to order list", run: () => { setQty(key, 1); return { done: "Added to order list" }; } },
-      { label: "Copy link to this item", run: b => { copyText(new URL(itemURL(key), location.href).href, () => {}); return { done: "Link copied" }; } },
-      { label: "Open in a new tab", run: () => { window.open(itemURL(key), "_blank", "noopener"); return { away: true }; } }
-    ];
+    const key = itemKey(it), have = qtyOf(key), unit = unitWord(it);
+    const price = it.price === null ? "Price on request" : fmt(it.price * (1 - saleNow(it)), "cr") + (unit ? " per " + unit : " each");
+    return {
+      title: it.name,
+      sub: have ? `${price} · ${fmt(have)} in your order list` : price,
+      qty: { value: have || 1, unit, action: have ? "Update" : "Add", run: q => { setQty(key, q); return have ? "Updated" : "Added"; } },
+      entries: [
+        { icon: "open", label: "Open item", run: () => { openItem(key); return { away: true }; } },
+        ...(have ? [{ icon: "remove", label: "Remove from order list", run: () => { setQty(key, 0); return { done: "Removed" }; } }] : []),
+        { icon: "link", label: "Copy link", run: () => { copyText(new URL(itemURL(key), location.href).href, () => {}); return { done: "Link copied" }; } },
+        { icon: "tab", label: "Open in a new tab", run: () => { window.open(itemURL(key), "_blank", "noopener"); return { away: true }; } }
+      ]
+    };
   });
 
   loadConstants().then(() => {

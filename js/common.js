@@ -368,7 +368,16 @@
   }
 
   // ---------- Card menu ----------
-  let menuEl = null, menuReturn = null;
+  const ICONS = {
+    open: "M6.5 3H3v10h10V9.5M9 3h4v4M13 3 7.5 8.5",
+    add: "M8 3.5v9M3.5 8h9",
+    remove: "M4.5 4.5l7 7M11.5 4.5l-7 7",
+    link: "M7 9l2-2M6.8 5.2l1.1-1.1a2.6 2.6 0 0 1 3.7 3.7L10.5 9M9.2 10.8l-1.1 1.1a2.6 2.6 0 0 1-3.7-3.7L5.5 7",
+    tab: "M2.5 3.5h11v9h-11zM2.5 6.5h11",
+    chat: "M2.5 3.5h11v7H7l-3 2.5v-2.5H2.5z"
+  };
+  const icon = n => `<svg class="ctx-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[n] || ""}"/></svg>`;
+  let menuEl = null, menuReturn = null, rightAt = 0;
   function closeMenu(refocus) {
     if (!menuEl) return;
     menuEl.remove(); menuEl = null;
@@ -376,46 +385,68 @@
     menuReturn = null;
   }
   function cardMenu(selector, build) {
+    document.addEventListener("pointerdown", e => { if (e.button === 2) rightAt = Date.now(); }, true);
     document.addEventListener("contextmenu", e => {
       if (e.shiftKey) return;
       const card = e.target.closest(selector);
       if (!card || e.target.closest("input, textarea, select")) return;
-      const entries = build(card);
-      if (!entries || !entries.length) return;
+      const spec = build(card);
+      if (!spec) return;
       e.preventDefault();
       closeMenu();
+      const byMouse = Date.now() - rightAt < 1000;
       menuReturn = card.querySelector("a, button") || document.activeElement;
       const m = document.createElement("div");
-      m.className = "ctx"; m.setAttribute("role", "menu");
-      entries.forEach(en => {
+      m.className = "ctx"; m.tabIndex = -1;
+      m.setAttribute("role", "dialog"); m.setAttribute("aria-label", spec.title || "Options");
+      m.innerHTML = (spec.title ? `<div class="ctx-head"><b>${esc(spec.title)}</b>${spec.sub ? `<span>${esc(spec.sub)}</span>` : ""}</div>` : "")
+        + (spec.qty ? `<div class="ctx-qty"><label for="ctx-q">Quantity${spec.qty.unit ? ` <small>(${esc(spec.qty.unit)})</small>` : ""}</label>
+          <div class="ctx-qty-row"><span class="stepper"><button type="button" class="step" data-d="-1" aria-label="One fewer">&minus;</button><input id="ctx-q" type="text" inputmode="decimal" autocomplete="off" value="${esc(spec.qty.value)}"><button type="button" class="step" data-d="1" aria-label="One more">+</button></span>
+          <button type="button" class="btn small ctx-add">${esc(spec.qty.action)}</button></div></div>` : "")
+        + `<div class="ctx-list"></div><p class="ctx-hint">Shift + right-click for the browser menu</p>`;
+      const list = m.querySelector(".ctx-list");
+      spec.entries.forEach(en => {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "ctx-item"; b.setAttribute("role", "menuitem"); b.tabIndex = -1;
-        b.textContent = en.label;
+        b.type = "button"; b.className = "ctx-item";
+        b.innerHTML = icon(en.icon) + `<span>${esc(en.label)}</span>`;
         b.addEventListener("click", () => {
           const r = en.run(b);
           if (r && r.done) { copied(b, r.done); setTimeout(() => closeMenu(true), 700); }
           else closeMenu(!r || !r.away);
         });
-        m.appendChild(b);
+        list.appendChild(b);
       });
-      const hint = document.createElement("p");
-      hint.className = "ctx-hint"; hint.textContent = "Shift + right-click for the browser menu";
-      m.appendChild(hint);
+      if (spec.qty) {
+        const box = m.querySelector("#ctx-q"), add = m.querySelector(".ctx-add");
+        const val = () => { const q = parseNumber(box.value); return q > 0 ? q : 0; };
+        const step = d => { box.value = String(Math.max(1, Math.round(val()) + d)); box.classList.remove("bad"); };
+        m.querySelectorAll(".step").forEach(s => s.addEventListener("click", () => step(Number(s.dataset.d))));
+        const go = () => {
+          const q = val();
+          if (!q) { box.classList.add("bad"); box.focus(); return; }
+          copied(add, spec.qty.run(q)); setTimeout(() => closeMenu(true), 700);
+        };
+        add.addEventListener("click", go);
+        box.addEventListener("keydown", k => {
+          if (k.key === "Enter") { k.preventDefault(); go(); }
+          else if (k.key === "ArrowUp" || k.key === "ArrowDown") { k.preventDefault(); k.stopPropagation(); step(k.key === "ArrowUp" ? 1 : -1); }
+        });
+      }
       document.body.appendChild(m);
       let x = e.clientX, y = e.clientY;
-      if (!x && !y) { const r = card.getBoundingClientRect(); x = r.left + 16; y = r.top + 16; }
+      if (!byMouse || (!x && !y)) { const r = (menuReturn || card).getBoundingClientRect(); x = r.left; y = r.bottom + 6; }
       const w = m.offsetWidth, h = m.offsetHeight;
       m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px";
       m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
       menuEl = m;
-      m.querySelector(".ctx-item").focus();
+      if (byMouse) m.focus(); else (m.querySelector("#ctx-q") || m.querySelector(".ctx-item")).focus();
       m.addEventListener("keydown", k => {
         const its = [...m.querySelectorAll(".ctx-item")], i = its.indexOf(document.activeElement);
+        const all = [...m.querySelectorAll("button, input")], j = all.indexOf(document.activeElement);
         if (k.key === "ArrowDown") { k.preventDefault(); its[(i + 1) % its.length].focus(); }
-        else if (k.key === "ArrowUp") { k.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
-        else if (k.key === "Home") { k.preventDefault(); its[0].focus(); }
-        else if (k.key === "End") { k.preventDefault(); its[its.length - 1].focus(); }
-        else if (k.key === "Escape" || k.key === "Tab") { k.preventDefault(); closeMenu(true); }
+        else if (k.key === "ArrowUp") { k.preventDefault(); its[i <= 0 ? its.length - 1 : i - 1].focus(); }
+        else if (k.key === "Tab") { k.preventDefault(); all[(j + (k.shiftKey ? -1 : 1) + all.length) % all.length].focus(); }
+        else if (k.key === "Escape") { k.preventDefault(); closeMenu(true); }
       });
     });
     document.addEventListener("pointerdown", e => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }, true);
