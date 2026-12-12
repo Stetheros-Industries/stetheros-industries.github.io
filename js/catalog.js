@@ -491,7 +491,7 @@
           <label class="wide"><span>Note (optional)</span><textarea id="ol-note" rows="2">${esc(orderMeta.note)}</textarea></label>
         </div></section>
         <section class="ol-step" aria-labelledby="ol-s3"><h3 id="ol-s3"><span class="ol-num" aria-hidden="true">3</span>Send it on Discord</h3>
-        <p class="ol-how">Copy the order, then in our Discord server either start a new post in the <strong>${esc(ORDERS_CHANNEL)}</strong> forum channel (the first line makes a good title) or, for privacy, send it in a direct message to someone with the <strong>@Sales</strong> role${contact}. Sales replies there, and you can change or cancel the order in the same conversation.</p>
+        <p class="ol-how">Copy the order, then in our Discord server either start a new post in the <strong>${esc(ORDERS_CHANNEL)}</strong> forum channel or, for privacy, send it in a direct message to someone with the <strong>@Sales</strong> role${contact}. Sales replies there, and you can change or cancel the order in the same conversation.</p>
         <p class="ol-preview-label" id="ol-preview-h">The message you will send</p>
         <pre class="ol-preview" id="ol-preview" aria-labelledby="ol-preview-h">${esc(orderText())}</pre>
         <p class="ol-copied" id="ol-copied" role="status"></p></section>
@@ -527,14 +527,13 @@
     const sum = lines.filter(l => l.total !== null).reduce((a, l) => a + l.total, 0);
     const full = lines.filter(l => l.total !== null).reduce((a, l) => a + l.full, 0);
     const quoted = lines.filter(l => l.total === null).length;
-    const first = lines[0], more = lines.length - 1;
-    const out = [first ? `Order: ${fmt(first.q)} × ${first.it.name}${more ? ` and ${more} other item${more > 1 ? "s" : ""}` : ""}` : "Order"];
+    const out = [];
     if (orderMeta.name) out.push(`Name: ${orderMeta.name}`);
     if (orderMeta.where === "delivery") out.push("Delivery: please quote a delivery rate");
     else if (orderMeta.where.startsWith("store:")) out.push(`Preferred pickup: ${orderMeta.where.slice(6)}`);
     const disc = discountLabel();
     if (disc) out.push(`Customer discount claimed: ${disc}`);
-    out.push("");
+    if (out.length) out.push("");
     lines.forEach(l => {
       const u = unitWord(l.it);
       const what = `${fmt(l.q)} × ${l.it.name}${u ? ` (${u})` : ""}`;
