@@ -162,7 +162,7 @@
         const url = location.origin + location.pathname + "?mode=" + mode + "&calc=" + encodeURIComponent(calc.id) +
           "&v=" + encodeURIComponent(JSON.stringify(vals)) + "#c-" + calc.id;
         const msg = el.querySelector(".share-row .copied");
-        SI.copyText(url, () => { SI.copied(msg, "Link copied. Anyone who opens it sees these values."); setTimeout(() => { msg.textContent = ""; }, 3000); });
+        SI.copyText(url, () => SI.copied(msg, "Link copied. Anyone who opens it sees these values.", "", 3000));
       });
       update(calc, el);
     });

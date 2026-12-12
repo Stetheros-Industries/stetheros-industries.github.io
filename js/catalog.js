@@ -380,13 +380,17 @@
     window.addEventListener("load", () => window.scrollTo(0, 0));
   }
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const removing = new Set();
   function removeRow(tr) {
     const k = tr.dataset.k, od = $("#order-dialog");
     if (calm() || !tr.animate) { setQty(k, 0); return; }
-    const tops = new Map([...od.querySelectorAll("tr[data-k]")].map(r => [r.dataset.k, r.getBoundingClientRect().top]));
+    removing.add(k);
     tr.style.pointerEvents = "none";
     tr.animate([{ opacity: 1 }, { opacity: 0, transform: "translateX(-12px)" }], { duration: 160, easing: "ease-in" }).onfinish = () => {
-      setQty(k, 0);
+      if (!removing.size) return;
+      const tops = new Map([...od.querySelectorAll("tr[data-k]")].map(r => [r.dataset.k, r.getBoundingClientRect().top]));
+      removing.forEach(x => setQty(x, 0));
+      removing.clear();
       od.querySelectorAll("tr[data-k]").forEach(r => {
         const dy = tops.get(r.dataset.k) - r.getBoundingClientRect().top;
         if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)" });
@@ -750,10 +754,9 @@
     });
   }
   function openHashItem() {
-    if (openItem(decodeURIComponent(location.hash.slice(6)))) return;
     const s = $("#cat-status");
-    s.hidden = false;
-    s.textContent = (s.textContent ? s.textContent + " " : "") + "The item in that link is no longer in the catalog. It may have been renamed or removed.";
+    if (openItem(SI.unhash(location.hash.slice(6)))) { SI.oldLink(s, ""); return; }
+    SI.oldLink(s, "The item in that link is no longer in the catalog. It may have been renamed or removed.");
     history.replaceState(null, "", location.pathname + location.search);
   }
   window.addEventListener("hashchange", () => { if (location.hash.startsWith("#item-")) openHashItem(); });
@@ -777,7 +780,7 @@
       entries: [
         { icon: "open", label: "Open item", run: () => { openItem(key); return { away: true }; } },
         ...(have ? [{ icon: "remove", label: "Remove from order list", run: () => { setQty(key, 0); return { done: "Removed" }; } }] : []),
-        { icon: "link", label: "Copy link", run: () => { copyText(new URL(itemURL(key), location.href).href, () => {}); return { done: "Link copied", stay: true }; } },
+        { icon: "link", label: "Copy link", run: () => ({ copy: new URL(itemURL(key), location.href).href, done: "Link copied" }) },
         { icon: "tab", label: "Open in a new tab", run: () => { window.open(itemURL(key), "_blank", "noopener"); return { away: true }; } }
       ]
     };
@@ -807,7 +810,7 @@
     loadOrder(); renderOrderFab();
     if (location.hash.startsWith("#item-")) openHashItem();
     else if (location.hash.length > 1) {
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const target = document.getElementById(SI.unhash(location.hash.slice(1)));
       if (target) requestAnimationFrame(() => { target.scrollIntoView(); SI.flash(target, "jumped"); });
     }
   }).catch(e => {

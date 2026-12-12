@@ -101,12 +101,11 @@
 
   function focusHash() {
     const m = location.hash.match(/^#job-(.+)$/);
-    const el = m && document.getElementById("job-" + decodeURIComponent(m[1]));
+    const el = m && document.getElementById("job-" + SI.unhash(m[1]));
     document.querySelectorAll(".job.is-target").forEach(x => x.classList.remove("is-target"));
-    if (el) { void el.offsetWidth; el.classList.add("is-target"); el.scrollIntoView({ block: "start" }); }
+    if (el) { SI.oldLink(status, ""); void el.offsetWidth; el.classList.add("is-target"); el.scrollIntoView({ block: "start" }); }
     else if (m) {
-      status.hidden = false;
-      status.textContent = (status.textContent ? status.textContent + " " : "") + "The job in that link has closed or been filled. The open jobs are listed below.";
+      SI.oldLink(status, "The job in that link has closed or been filled. The open jobs are listed below.");
       history.replaceState(null, "", location.pathname + location.search);
     }
   }
@@ -119,7 +118,7 @@
       sub: pay ? pay.textContent.trim() : "",
       entries: [
         { icon: "chat", label: card.classList.contains("is-taken") ? "Open Discord" : "Claim on Discord", run: () => { claim.click(); return { away: true }; } },
-        { icon: "link", label: "Copy link", run: () => { SI.copyText(jobURL(key), () => {}); return { done: "Link copied", stay: true }; } },
+        { icon: "link", label: "Copy link", run: () => ({ copy: jobURL(key), done: "Link copied" }) },
         { icon: "tab", label: "Open in a new tab", run: () => { window.open(jobURL(key), "_blank", "noopener"); return { away: true }; } }
       ]
     };

@@ -377,7 +377,7 @@
     chat: "M2.5 3.5h11v7H7l-3 2.5v-2.5H2.5z"
   };
   const icon = n => `<svg class="ctx-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[n] || ""}"/></svg>`;
-  let menuEl = null, menuReturn = null, rightAt = 0;
+  let menuEl = null, menuReturn = null, rightAt = 0, touchAt = 0;
   function closeMenu(refocus) {
     if (!menuEl) return;
     menuEl.remove(); menuEl = null;
@@ -385,16 +385,19 @@
     menuReturn = null;
   }
   function cardMenu(selector, build) {
-    document.addEventListener("pointerdown", e => { if (e.button === 2) rightAt = Date.now(); }, true);
+    document.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch") touchAt = Date.now();
+      else if (e.button === 2) rightAt = Date.now();
+    }, true);
     document.addEventListener("contextmenu", e => {
-      if (e.shiftKey) return;
+      const byMouse = Date.now() - rightAt < 1000, byTouch = !byMouse && Date.now() - touchAt < 2000;
+      if (e.shiftKey && byMouse) return;
       const card = e.target.closest(selector);
       if (!card || e.target.closest("input, textarea, select")) return;
       const spec = build(card);
       if (!spec) return;
       e.preventDefault();
       closeMenu();
-      const byMouse = Date.now() - rightAt < 1000;
       menuReturn = card.querySelector("a, button") || document.activeElement;
       const m = document.createElement("div");
       m.className = "ctx"; m.tabIndex = -1;
@@ -403,18 +406,20 @@
         + (spec.qty ? `<div class="ctx-qty"><label for="ctx-q">Quantity${spec.qty.unit ? ` <small>(${esc(spec.qty.unit)})</small>` : ""}</label>
           <div class="ctx-qty-row"><span class="stepper"><button type="button" class="step" data-d="-1" aria-label="One fewer">&minus;</button><input id="ctx-q" type="text" inputmode="decimal" autocomplete="off" value="${esc(spec.qty.value)}"><button type="button" class="step" data-d="1" aria-label="One more">+</button></span>
           <button type="button" class="btn small ctx-add">${esc(spec.qty.action)}</button></div></div>` : "")
-        + `<div class="ctx-list"></div><p class="ctx-hint">Shift + right-click for the browser menu</p>`;
+        + `<div class="ctx-list"></div>` + (byMouse ? `<p class="ctx-hint">Shift + right-click for the browser menu</p>` : "");
       const list = m.querySelector(".ctx-list");
       spec.entries.forEach(en => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "ctx-item";
         b.innerHTML = icon(en.icon) + `<span>${esc(en.label)}</span>`;
+        const html = b.innerHTML;
         b.addEventListener("click", () => {
           const r = en.run(b);
-          if (r && r.done && r.stay) {
-            const html = b.innerHTML;
-            copied(b, r.done);
-            clearTimeout(b._back); b._back = setTimeout(() => { b.innerHTML = html; b.classList.remove("is-copied"); }, 1800);
+          if (r && r.copy) {
+            copyText(r.copy, () => {
+              copied(b, r.done);
+              clearTimeout(b._back); b._back = setTimeout(() => { b.innerHTML = html; b.classList.remove("is-copied"); }, 1800);
+            });
           }
           else if (r && r.done) { copied(b, r.done); setTimeout(() => closeMenu(true), 700); }
           else closeMenu(!r || !r.away);
@@ -439,12 +444,12 @@
       }
       document.body.appendChild(m);
       let x = e.clientX, y = e.clientY;
-      if (!byMouse || (!x && !y)) { const r = (menuReturn || card).getBoundingClientRect(); x = r.left; y = r.bottom + 6; }
+      if (!(byMouse || byTouch) || (!x && !y)) { const r = (menuReturn || card).getBoundingClientRect(); x = r.left; y = r.bottom + 6; }
       const w = m.offsetWidth, h = m.offsetHeight;
       m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px";
       m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
       menuEl = m;
-      if (byMouse) m.focus(); else (m.querySelector("#ctx-q") || m.querySelector(".ctx-item")).focus();
+      if (byMouse || byTouch) m.focus(); else (m.querySelector("#ctx-q") || m.querySelector(".ctx-item")).focus();
       m.addEventListener("keydown", k => {
         const its = [...m.querySelectorAll(".ctx-item")], i = its.indexOf(document.activeElement);
         const all = [...m.querySelectorAll("button, input")], j = all.indexOf(document.activeElement);
@@ -459,6 +464,17 @@
     window.addEventListener("resize", () => closeMenu());
     window.addEventListener("blur", () => closeMenu());
   }
+  function unhash(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function oldLink(box, text) {
+    let n = box.querySelector(".old-link");
+    if (!text) {
+      if (n) { n.remove(); box.hidden = !box.textContent.trim(); }
+      return;
+    }
+    if (!n) { n = document.createElement("span"); n.className = "old-link"; box.append(n); }
+    n.textContent = (box.textContent.trim() && box.firstChild !== n ? " " : "") + text;
+    box.hidden = false;
+  }
   function opensPlain(e) { return e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey; }
 
   function copyText(text, done) {
@@ -468,5 +484,5 @@
   }
 
   window.SI = { parseCSV, parseNumber, parseBool, C, meta, status, loadConstants, fmt, fmtConst, tex, secId, secLink, esc,
-    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText, copied, flash, keysOf, fadeNew, cardMenu, closeMenu, opensPlain };
+    parseDate, fmtDate, parseSale, saleNow, isNew, parseCatalog, loadCatalog, loadContracts, imageSrc, imageVariant, imgAttrs, imgSlug, imgRetry, copyText, copied, flash, keysOf, fadeNew, cardMenu, closeMenu, opensPlain, unhash, oldLink };
 })();

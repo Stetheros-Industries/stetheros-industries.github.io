@@ -127,8 +127,8 @@
 
   function scrollToHash() {
     if (!location.hash) return;
-    const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (t) { mark(t); t.scrollIntoView(); return; }
+    const t = document.getElementById(SI.unhash(location.hash.slice(1)));
+    if (t) { jumpMsg.hidden = true; mark(t); t.scrollIntoView(); return; }
     const c = location.hash.match(/^#s(\d+)(?:-(\d+))?$/);
     if (c) {
       jumpMsg.hidden = false;
@@ -167,7 +167,7 @@
     return Promise.resolve(text).then(md => {
       if (current !== v) return;
       load(md);
-      if (opts && opts.keepHash && location.hash && !document.getElementById(decodeURIComponent(location.hash.slice(1)))) {
+      if (opts && opts.keepHash && location.hash && !document.getElementById(SI.unhash(location.hash.slice(1)))) {
         history.replaceState(null, "", location.pathname + location.search);
         window.scrollTo(0, 0);
       } else if (opts && opts.top) window.scrollTo(0, 0);
